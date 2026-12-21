@@ -1,0 +1,235 @@
+/* tric crac css/01_ui_kit.css — 共通UIデザイン規格(2026-12-17 UIデザイン統一 第一弾で新設)
+   コンセプト:架空のeスポーツ競技「TricCrac」。競技大会の格好よさ × パーティーゲームの親しみやすさ。
+   使い方(詳しくは docs/ui_kit.md):
+   - 色・角丸・余白・線幅・文字の大きさは、下の CSS 変数(--tc-*)で指定する。画面ごとに色コードを書き直さない。
+   - 部品は tc- で始まるクラスを付けて使う(例:<button class="tc-btn tc-btn--primary">)。
+   - この文書は :root の変数と tc- のクラスだけを定義する。要素名だけ・既存のクラスへのスタイルは書かない
+     (付けた画面だけが変わる。第一弾で付けたのはタイトル画面だけ)。
+   - 発光(box-shadow)は静止。常時動くアニメーションは置かない(スマートフォンの描画負荷を抑える)。 */
+:root {
+  /* 基本配色(スタイルガイド Ver.1.0) */
+  --tc-bg: #0A1128;            /* 基本背景 */
+  --tc-surface: #101B3A;       /* パネル背景 */
+  --tc-surface-2: #16234A;     /* パネル内の一段明るい面(押せる部品の地) */
+  --tc-cyan: #00F0FF;          /* 強調・味方・CPU1 */
+  --tc-pink: #FF007F;          /* 1P・強い注意・強調 */
+  --tc-gold: #FFB800;          /* 主要ボタン・トロフィー */
+  --tc-blue: #2979FF;          /* CPU2(スタイルガイドの参考色) */
+  --tc-purple: #D500F9;        /* CPU3(スタイルガイドの参考色) */
+  --tc-text: #FFFFFF;          /* 主要文字・見出し */
+  --tc-text-muted: #8FA0C5;    /* 補足文字 */
+  --tc-disabled: #1C2848;      /* 無効ボタン背景 */
+  --tc-disabled-text: #56658A; /* 無効時の文字(低彩度) */
+  --tc-line-muted: #3D4B73;    /* 戻るボタン等の落ち着いた枠線 */
+  --tc-gold-text: #E9D08C;     /* 金系の補足文字(タイトルの注記など) */
+  /* 発光(静止)。強さを上げすぎない */
+  --tc-glow-cyan: 0 0 10px rgba(0, 240, 255, .35);
+  --tc-glow-pink: 0 0 10px rgba(255, 0, 127, .35);
+  --tc-glow-gold: 0 0 16px rgba(255, 184, 0, .40);
+  /* 寸法 */
+  --tc-radius-btn: 12px;
+  --tc-radius-card: 16px;
+  --tc-radius-modal: 20px;
+  --tc-space-1: 8px;
+  --tc-space-2: 16px;
+  --tc-space-3: 24px;
+  --tc-line: 1.5px;            /* 基本の枠線 */
+  --tc-line-strong: 3px;       /* 強調の枠線 */
+  /* 文字 */
+  --tc-fs-title: clamp(20px, 3vw, 28px);
+  --tc-fs-heading: 18px;
+  --tc-fs-body: 15px;          /* 本文 14〜16px */
+  --tc-fs-note: 12.5px;        /* 補足 12〜13px */
+  --tc-fs-btn: 18px;
+  /* ネオン枠のグラデーション(シアン→ピンク) */
+  --tc-neon: linear-gradient(90deg, var(--tc-cyan), #7A6BFF 52%, var(--tc-pink));
+  /* 2026-12-17 第二弾:参加枠の識別色(1P・CPU1〜3。スタイルガイドの配色表)。キャラクター固有の推し色とは別に使う */
+  --tc-slot-0: var(--tc-pink);
+  --tc-slot-1: var(--tc-cyan);
+  --tc-slot-2: var(--tc-blue);
+  --tc-slot-3: var(--tc-purple);
+  /* 2026-12-17 第三弾:画像を使わない画面の地 */
+  --tc-screen-bg: radial-gradient(ellipse at 0% 0%, rgba(0, 240, 255, .07), transparent 46%),
+    radial-gradient(ellipse at 100% 100%, rgba(255, 0, 127, .06), transparent 46%),
+    linear-gradient(180deg, #0C1430 0%, #0A1128 60%);
+}
+/* 参加枠の識別色を --tc-slot に入れる(枠・札・タブの色に使う)。例:class="tc-slot-0" */
+.tc-slot-0 { --tc-slot: var(--tc-slot-0); }
+.tc-slot-1 { --tc-slot: var(--tc-slot-1); }
+.tc-slot-2 { --tc-slot: var(--tc-slot-2); }
+.tc-slot-3 { --tc-slot: var(--tc-slot-3); }
+
+/* ===== ボタン ===== */
+.tc-btn {
+  --tc-btn-bg: var(--tc-surface);
+  position: relative; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--tc-space-1);
+  min-height: 48px; padding: 10px var(--tc-space-3);
+  border: var(--tc-line) solid rgba(0, 240, 255, .55); border-radius: var(--tc-radius-btn);
+  background: var(--tc-btn-bg); color: var(--tc-text);
+  font: inherit; font-size: var(--tc-fs-btn); font-weight: 800; letter-spacing: .04em; line-height: 1.2;
+  cursor: pointer; white-space: nowrap; text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .08s ease, filter .12s ease, box-shadow .12s ease;
+}
+.tc-btn:hover { filter: brightness(1.08); }
+.tc-btn:active { transform: translateY(1px); }
+.tc-btn:focus-visible { outline: 2px solid var(--tc-cyan); outline-offset: 3px; }
+.tc-btn .tc-btn__icon { flex: 0 0 auto; line-height: 1; }
+
+/* 主要ボタン(ゴールド)。画面で 1 つの「次へ進む」操作に使う */
+.tc-btn--primary {
+  border: var(--tc-line) solid #FFE7A0;
+  background: linear-gradient(180deg, #FFE27A 0%, var(--tc-gold) 52%, #E89400 100%);
+  color: #3A2300; text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+  box-shadow: 0 3px 0 #9A5B00, var(--tc-glow-gold);
+}
+.tc-btn--primary:focus-visible { outline-color: #FFF3C4; }
+
+/* 通常ボタン(濃紺の地・シアンの枠) */
+.tc-btn--secondary { border-color: rgba(0, 240, 255, .7); box-shadow: inset 0 0 0 1px rgba(0, 240, 255, .08), var(--tc-glow-cyan); }
+
+/* ネオン枠(シアン→ピンク)。タイトルのメニューなど。枠の太さは --tc-neon-w で変えられる */
+.tc-btn--neon {
+  --tc-neon-w: var(--tc-line-strong);
+  border: var(--tc-neon-w) solid transparent;
+  background: linear-gradient(var(--tc-btn-bg), var(--tc-btn-bg)) padding-box, var(--tc-neon) border-box;
+  box-shadow: -2px 0 10px rgba(0, 240, 255, .22), 2px 0 10px rgba(255, 0, 127, .22);
+}
+
+/* 戻るボタン(落ち着いた濃紺・グレーの枠) */
+.tc-btn--back { --tc-btn-bg: #121C3C; border-color: var(--tc-line-muted); color: #C9D3EA; box-shadow: none; }
+
+/* 小さいボタン(サウンド切替・補助操作) */
+.tc-btn--sm { min-height: 44px; padding: 6px var(--tc-space-2); font-size: 14px; }
+
+/* 選ぶボタン(難易度・編成など)。選ばれていないときは落ち着いた枠(2026-12-17 第二弾) */
+.tc-btn--toggle { --tc-btn-bg: rgba(16, 27, 58, .9); border-color: var(--tc-line-muted); color: #C9D3EA; box-shadow: none; }
+.tc-btn--toggle[aria-pressed="true"] { color: var(--tc-text); }
+
+/* 選択中(トグル・難易度など)。aria-pressed="true" か .is-selected */
+.tc-btn.is-selected, .tc-btn[aria-pressed="true"].tc-btn--toggle {
+  border: var(--tc-line-strong) solid transparent;
+  background: linear-gradient(var(--tc-btn-bg), var(--tc-btn-bg)) padding-box, var(--tc-neon) border-box;
+  box-shadow: var(--tc-glow-cyan), var(--tc-glow-pink);
+}
+
+/* 無効(低彩度・発光なし) */
+.tc-btn:disabled, .tc-btn.is-disabled, .tc-btn[aria-disabled="true"] {
+  --tc-btn-bg: var(--tc-disabled);
+  background: var(--tc-disabled); border-color: rgba(143, 160, 197, .18); color: var(--tc-disabled-text);
+  box-shadow: none; text-shadow: none; filter: none; transform: none; cursor: default;
+}
+
+/* 文字だけのリンク風ボタン(フッターなど) */
+.tc-link {
+  border: none; background: none; padding: 6px 4px; font: inherit; font-weight: 700; color: #7FE9FF;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer;
+}
+.tc-link:hover { color: var(--tc-text); }
+.tc-link:focus-visible { outline: 2px solid var(--tc-cyan); outline-offset: 2px; border-radius: 4px; }
+
+/* 値の小さな札(ON / OFF など) */
+.tc-pill {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 900; line-height: 1.3;
+  background: rgba(143, 160, 197, .22); color: #C9D3EA;
+}
+.tc-pill.is-on { background: var(--tc-cyan); color: var(--tc-bg); }
+
+/* ===== パネル・カード・モーダル ===== */
+.tc-panel {
+  box-sizing: border-box; background: rgba(16, 27, 58, .92); color: var(--tc-text);
+  border: var(--tc-line) solid rgba(0, 240, 255, .28); border-radius: var(--tc-radius-card);
+  padding: var(--tc-space-2);
+}
+.tc-card {
+  box-sizing: border-box; background: var(--tc-surface); color: var(--tc-text);
+  border: var(--tc-line) solid rgba(143, 160, 197, .35); border-radius: var(--tc-radius-card);
+  padding: var(--tc-space-1);
+}
+.tc-card.is-selected { border: var(--tc-line-strong) solid var(--tc-pink); box-shadow: var(--tc-glow-pink); }
+.tc-card.is-team { border: var(--tc-line-strong) solid var(--tc-cyan); box-shadow: var(--tc-glow-cyan); }
+.tc-modal {
+  box-sizing: border-box; background: var(--tc-surface); color: var(--tc-text);
+  border: var(--tc-line) solid rgba(0, 240, 255, .4); border-radius: var(--tc-radius-modal);
+  padding: var(--tc-space-3); box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+}
+
+/* ===== 文字 ===== */
+.tc-title { margin: 0; font-size: var(--tc-fs-title); font-weight: 900; letter-spacing: .06em; color: var(--tc-text); }
+/* 画面の見出し(金の文字。★ などの記号は .tc-title__mark) */
+.tc-title--gold {
+  background: linear-gradient(180deg, #FFF3C4 0%, #FFE27A 48%, var(--tc-gold) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .6)) drop-shadow(0 0 8px rgba(255, 184, 0, .3));
+}
+.tc-title--gold .tc-title__mark { color: var(--tc-gold); -webkit-text-fill-color: var(--tc-gold); font-size: .78em; }
+.tc-heading { margin: 0 0 var(--tc-space-1); font-size: var(--tc-fs-heading); font-weight: 900; letter-spacing: .04em; color: var(--tc-text); }
+.tc-heading--bar { padding-left: 10px; border-left: 4px solid var(--tc-cyan); }
+.tc-text { font-size: var(--tc-fs-body); line-height: 1.6; color: var(--tc-text); }
+.tc-note { font-size: var(--tc-fs-note); line-height: 1.5; color: var(--tc-text-muted); }
+
+/* 見出しの印(★ など)。.tc-title の中で使う(金の見出しでは金色) */
+.tc-title__mark { color: var(--tc-cyan); font-size: .78em; }
+/* 2026-12-17 第三弾:説明の要点を囲む面(あそびかたの導入文・更新履歴の見出し文など) */
+.tc-callout {
+  box-sizing: border-box; padding: 12px var(--tc-space-2); border-radius: var(--tc-radius-btn);
+  background: #1A2955; border: 1px solid rgba(143, 160, 197, .22); color: var(--tc-text); font-weight: 800; line-height: 1.6;
+}
+
+/* ===== 画面の地(2026-12-17 第三弾) =====
+   画像を使わない濃紺の地(変数 --tc-screen-bg)。四隅にシアン・ピンクのごく淡い光を置くだけ(動きなし)。
+   既存の画面の地(.screen など)が後から上書きする場合は、画面の CSS で background: var(--tc-screen-bg) と書く */
+.tc-screen { background: var(--tc-screen-bg); color: var(--tc-text); }
+
+/* ===== タブ ===== */
+.tc-tabs { display: flex; flex-wrap: wrap; gap: var(--tc-space-1); }
+.tc-tab {
+  box-sizing: border-box; min-height: 40px; padding: 6px var(--tc-space-2);
+  border: var(--tc-line) solid var(--tc-line-muted); border-radius: var(--tc-radius-btn);
+  background: var(--tc-surface); color: #C9D3EA; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+}
+.tc-tab:focus-visible { outline: 2px solid var(--tc-cyan); outline-offset: 2px; }
+.tc-tab[aria-selected="true"], .tc-tab.is-selected { border: 2px solid var(--tc-pink); color: var(--tc-text); box-shadow: var(--tc-glow-pink); }
+.tc-tab--cyan[aria-selected="true"], .tc-tab--cyan.is-selected { border-color: var(--tc-cyan); box-shadow: var(--tc-glow-cyan); }
+
+/* ===== スライダー(input type="range") =====
+   埋まった部分の幅は --tc-fill(0%〜100%)で渡す。例:style="--tc-fill:60%" */
+.tc-slider {
+  --tc-fill: 50%;
+  -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer;
+}
+.tc-slider::-webkit-slider-runnable-track {
+  height: 8px; border-radius: 999px; border: 1px solid rgba(143, 160, 197, .35);
+  background: linear-gradient(90deg, var(--tc-cyan) var(--tc-fill), var(--tc-disabled) var(--tc-fill));
+}
+.tc-slider::-moz-range-track { height: 8px; border-radius: 999px; border: 1px solid rgba(143, 160, 197, .35); background: var(--tc-disabled); }
+.tc-slider::-moz-range-progress { height: 8px; border-radius: 999px; background: var(--tc-cyan); }
+.tc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%;
+  background: var(--tc-gold); border: 2px solid #FFE7A0; box-shadow: 0 0 8px rgba(255, 184, 0, .5);
+}
+.tc-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--tc-gold); border: 2px solid #FFE7A0; }
+.tc-slider:focus-visible { outline: 2px solid var(--tc-cyan); outline-offset: 2px; border-radius: 999px; }
+.tc-slider:disabled { cursor: default; filter: grayscale(1); opacity: .5; }
+
+/* ===== チェックボックス(input type="checkbox") ===== */
+.tc-check {
+  -webkit-appearance: none; appearance: none; flex: 0 0 auto; width: 24px; height: 24px; margin: 0;
+  border: 2px solid var(--tc-cyan); border-radius: 6px; background: var(--tc-surface); cursor: pointer;
+  display: inline-grid; place-content: center; vertical-align: middle;
+}
+.tc-check::after {
+  content: ''; width: 12px; height: 7px; margin-top: -3px;
+  border-left: 3px solid var(--tc-cyan); border-bottom: 3px solid var(--tc-cyan);
+  transform: rotate(-45deg) scale(0); transition: transform .08s ease;
+}
+.tc-check:checked { box-shadow: var(--tc-glow-cyan); }
+.tc-check:checked::after { transform: rotate(-45deg) scale(1); }
+.tc-check:focus-visible { outline: 2px solid var(--tc-pink); outline-offset: 2px; }
+.tc-check:disabled { border-color: var(--tc-line-muted); background: var(--tc-disabled); cursor: default; }
+.tc-check:disabled::after { border-color: var(--tc-disabled-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-btn, .tc-check::after { transition: none; }
+}

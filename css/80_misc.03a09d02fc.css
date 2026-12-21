@@ -1,0 +1,172 @@
+/* tric crac css/80_misc.css — #lab・DEBUG・更新履歴・クレジット(v0.35 の <style> 1251〜1327 行目を機械的に切り出し。docs/architecture.md 参照) */
+  /* v0.10 性能検証画面(URLの末尾に #lab を付けたときだけ表示。通常の画面からは開けない) */
+  #lab { position: fixed; inset: 0; z-index: 50; background: #151922; color: #e8ecf5; overflow: auto; display: none; font-size: 13px; }
+  #lab.on { display: block; }
+  #lab .wrap { padding: 12px 14px 40px; max-width: 1600px; }
+  #lab h2 { margin: 0 0 4px; font-size: 18px; }
+  #lab .note { color: #9aa4b8; margin: 2px 0 10px; line-height: 1.5; }
+  #lab .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
+  #lab label { white-space: nowrap; }
+  #lab input[type=number] { width: 72px; }
+  #lab input, #lab select, #lab textarea { background: #232937; color: #e8ecf5; border: 1px solid #3a4359; border-radius: 6px; padding: 4px 6px; font: inherit; }
+  #lab textarea { width: 100%; height: 160px; box-sizing: border-box; font-family: Consolas, monospace; font-size: 12px; }
+  #lab button { background: #3a4359; color: #eef1f8; border: none; border-radius: 8px; padding: 6px 10px; font: inherit; font-weight: 700; cursor: pointer; }
+  #lab button.go { background: #3b82f6; } #lab button.stop { background: #b43c4c; }
+  #lab button:disabled { opacity: .45; cursor: default; }
+  #lab .prog { height: 10px; background: #2a3142; border-radius: 5px; overflow: hidden; flex: 1; min-width: 160px; }
+  #lab .prog i { display: block; height: 100%; width: 0; background: #3b82f6; }
+  #lab table { border-collapse: collapse; margin-top: 8px; white-space: nowrap; }
+  #lab th, #lab td { border: 1px solid #2f3747; padding: 3px 6px; text-align: right; }
+  #lab th { background: #232937; position: sticky; top: 0; }
+  #lab td.l { text-align: left; }
+  /* v0.11 人間試遊用のデバッグ対戦。タイトル右下の小さなボタンから開く(v0.25 追加修正:URLの末尾に #debug を付けたときだけ出す) */
+  /* v0.25 追加修正:タイトル下部の版の番号と「更新履歴」、更新履歴の画面(あそびかたと同じ明るい画面) */
+  .titleFoot { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 700; color: var(--tc-text-muted, #8a8378); pointer-events: none; text-shadow: 0 1px 3px rgba(0, 0, 0, .85); }
+  .titleFoot > * { pointer-events: auto; }
+  .titleFoot .sep { opacity: .5; }
+  /* v0.38 項目が4つになったので、狭い画面では項目の切れ目で折り返す(語の途中では折らない) */
+  .titleFoot { flex-wrap: wrap; gap: 2px 8px; padding: 0 10px; }
+  .titleFoot > * { white-space: nowrap; }
+  /* 2026-12-17 UIデザイン統一 第一弾:タイトルが暗い背景になったので、リンクの色は共通の .tc-link(シアン系)に任せる */
+  #tNews, #tCredit, #tAbout { font-weight: 800; padding: 6px 4px; }
+  #tVer { color: #C9D3EA; letter-spacing: .04em; }
+  /* 2026-12-17 UIデザイン統一 第三弾:更新履歴は情報系の共通の見た目(濃紺の地・共通のボタン・面)。並べ方は従来どおり */
+  #news { background: var(--tc-screen-bg); color: var(--tc-text); overflow: hidden; }
+  #news .newsInner { max-width: 600px; height: 100%; box-sizing: border-box; padding: max(16px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; }
+  #news .newsHead { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #news h2 { font-size: 20px; margin: 0; letter-spacing: .1em; text-align: center; }
+  .newsNav { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(100%, 360px); padding: 8px 10px; }
+  .newsArrow { min-width: 52px; min-height: 44px; padding: 0 10px; font-size: 16px; font-weight: 900; }
+  .newsVerLabel { min-width: 120px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .newsVerLabel strong { font-size: 20px; font-weight: 900; color: var(--tc-text); line-height: 1.2; }
+  .newsVerLabel time { font-size: 12.5px; font-weight: 700; color: var(--tc-text-muted); }
+  .newsBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 2px; }
+  .newsList { display: flex; flex-direction: column; gap: 12px; }
+  .newsItem { border: var(--tc-line) solid rgba(143, 160, 197, .3); border-radius: var(--tc-radius-card); background: rgba(16, 27, 58, .92); padding: 14px 16px; }
+  .newsLead { margin: 0 0 10px; padding: 10px 14px; border-radius: var(--tc-radius-btn); background: #1A2955; border: 1px solid rgba(143, 160, 197, .22);
+    font-size: 15.5px; font-weight: 800; color: var(--tc-text); line-height: 1.6; }
+  .newsSec { margin: 12px 0 4px; font-size: 14px; font-weight: 900; color: #7FE9FF; }
+  .newsItem ul { margin: 0; padding-left: 1.3em; font-size: 14.5px; line-height: 1.65; color: #E6ECFA; }
+  .newsItem li + li { margin-top: 4px; }
+  /* 2026-12-20 Ver.0.2.0:下の段の箇条・注記 */
+  .newsItem ul.newsSub { margin: 2px 0 0; padding-left: 1.2em; list-style: circle; font-size: 14px; }
+  .newsItem ul.newsSub li + li { margin-top: 0; }
+  .newsNote { margin: 12px 0 0; font-size: 12.5px; line-height: 1.6; color: #AFC0DD; }
+  #news .newsBack { margin: 0 auto; min-width: 200px; }
+  @media (orientation: landscape) and (max-height: 539px) and (min-width: 480px) {
+    #news .newsInner { max-width: 720px; padding: max(10px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom));
+      grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas: "head back" "body body"; gap: 8px 12px; }
+    #news .newsHead { grid-area: head; flex-direction: row; justify-content: space-between; gap: 10px; }
+    #news h2 { font-size: 17px; white-space: nowrap; }
+    .newsNav { width: auto; gap: 8px; }
+    .newsNav { padding: 4px 6px; }
+    .newsArrow { min-width: 40px; min-height: 34px; font-size: 14px; }
+    .newsVerLabel { min-width: 90px; flex-direction: row; gap: 8px; }
+    .newsVerLabel strong { font-size: 17px; }
+    #news .newsBody { grid-area: body; }
+    #news .newsBack { grid-area: back; margin: 0; align-self: center; min-width: 104px; min-height: 36px; padding: 6px 14px; font-size: 14px; }
+  }
+  /* v0.25 追加修正:クレジット(二次創作ガイドライン対応) */
+  .creditBox { border: 2px solid #ece6da; border-radius: 16px; background: #fff; padding: 14px 16px; font-size: 14.5px; line-height: 1.7; }
+  .creditBox p { margin: 0 0 10px; }
+  .creditBox h3 { font-size: 15px; margin: 14px 0 4px; color: #8a7a3a; }
+  .creditBox h3:first-child { margin-top: 0; }
+  .creditBox dl { margin: 0; }
+  .creditBox dt { font-weight: 800; white-space: nowrap; }
+  .creditBox dd { margin: 0 0 6px; min-width: 0; overflow-wrap: anywhere; }
+  .creditBox a { color: #2f6fb0; overflow-wrap: anywhere; }
+  /* v0.36 追加改修(Ver.0.2.1):文が長くなったので、見出しと「もどる」を上に貼りつける(スクロールしても押せる)。
+     URL は省略せずに表示し、幅が足りなければ途中で折り返す(見切れない) */
+  .creditHead { position: sticky; top: 0; z-index: 2; background: #fefefe; padding: 6px 0; margin: -6px 0 8px; }
+  .creditBox h3 + p { margin-top: 0; }
+  .creditBox .creditUrl { word-break: break-all; text-underline-offset: 2px; }
+  #tDebug { position: fixed; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); border: 1px solid rgba(143, 160, 197, .5); background: rgba(10, 17, 40, .6); color: #8FA0C5;
+    border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 700; letter-spacing: .08em; cursor: pointer; }
+  #debug .inner { max-width: 560px; }
+  #debug h2 { font-size: 18px; margin: 4px 0 2px; text-align: center; }
+  #debug h3 { font-size: 14px; margin: 18px 0 8px; color: #9fb8e8; border-bottom: 1px solid #333c52; padding-bottom: 4px; }
+  #debug .note { margin-top: 2px; }
+  #settings select.optSel { background: #2a3142; color: #eef1f8; border: 1px solid #46506a; border-radius: 8px; padding: 7px 6px; font-size: 14px; }
+  .penGrid { display: grid; grid-template-columns: auto 1fr 1fr 1.4fr; gap: 6px; align-items: center; font-size: 12px; }
+  .penGrid .hd { opacity: .7; font-size: 11px; }
+  .penGrid select { width: 100%; }
+  @media (max-width: 420px) { .penGrid { grid-template-columns: 1fr 1fr; } .penGrid .hd { display: none; } .penGrid .cause { grid-column: 1 / -1; font-weight: 800; margin-top: 4px; } .penGrid .place { grid-column: 1 / -1; } }
+  #debug select { background: #2a3142; color: #eef1f8; border: 1px solid #46506a; border-radius: 8px; padding: 7px 6px; font-size: 14px; min-width: 0; }
+  .dbgP { background: #232937; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+  .dbgP .who { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+  .dbgP .sels { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dbgP .sels label { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; font-size: 11px; opacity: .9; }
+  .dbgP .sels label.lv { flex: 0 1 100px; }
+  .dbgP .sels label.passive { min-width: 0; } .dbgP .sels label.passive select { width: 100%; text-overflow: ellipsis; } /* v0.38 2-2 長い能力名でも枠の幅に収める(選んだ後の表示が切れても、開いた一覧では全文が出る) */
+  .dbgChk { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; margin-top: 8px; }
+  .dbgBtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .dbgBtns button { flex: 1 1 140px; border: none; border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 700; background: #3a4359; color: #eef1f8; cursor: pointer; }
+  #dbgStatus { font-size: 12px; opacity: .75; margin-top: 8px; line-height: 1.5; }
+  #debug .bigBtn { min-width: 0; }
+  /* デバッグ対戦の詳細戦績(結果画面の下に出す表。狭い画面では横にずらして見る) */
+  #bnDetail { max-width: 100%; box-sizing: border-box; } /* 中身(デバッグの表)が広くても結果画面からはみ出さない */
+  .dbgTbl { max-width: 100%; overflow-x: auto; margin-top: 8px; touch-action: pan-x pan-y; }
+  .dbgTbl table { border-collapse: collapse; font-size: 12px; font-weight: 600; margin: 0 auto; text-shadow: none; }
+  .dbgTbl th, .dbgTbl td { border: 1px solid #3a4359; padding: 3px 6px; white-space: nowrap; text-align: right; background: rgba(21,25,34,.92); }
+  .dbgTbl th { text-align: left; color: #c8d2e8; } .dbgTbl thead th { text-align: center; }
+  .dbgTbl td.na { color: #7f8aa3; font-weight: 400; }
+  #lab tr.base td { color: #9aa4b8; }
+  #lab .hi { color: #7ee2a8; } #lab .lo { color: #ff8a9a; }
+  /* v0.38 クレジット・本作品について。スマホ縦(幅 599px 以下)は1列、PC・スマホ横は2列。カード(区切り)の途中で列を分けない。文字は縮めずスクロールで見せる。
+     v0.38 2-1:もどるは、PC・スマホ縦では下に固定、スマホ横では見出しの右隣(下の「本文だけスクロール」を参照)
+     2026-12-17 UIデザイン統一 第三弾:クリーム色の紙・旗飾りをやめ、濃紺の地(--tc-screen-bg)へ。クレジットの分類の色(ピンク・橙・緑・黄)は、
+     暗い地でも読める明るさにして、カードの枠と見出しの文字に残す。もどるは共通の .tc-btn--back */
+  .paperScreen { background: var(--tc-screen-bg); color: #E6ECFA; }
+  .paperInner { position: relative; z-index: 1; max-width: 900px !important; padding: 24px 16px calc(28px + env(safe-area-inset-bottom)) !important; }
+  .ribbonTitle { margin: 0 auto 16px; text-align: center; }
+  .ribbonTitle > span { display: inline-block; padding: 6px 18px 10px; color: var(--tc-text); position: relative;
+    font-size: 20px; font-weight: 900; letter-spacing: .08em; }
+  .ribbonTitle > span::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: 0; height: 2px; border-radius: 2px; background: var(--tc-neon); opacity: .7; }
+  .ribbonTitle > span::before { content: none; }
+  .ribbonTitle .rEn { color: var(--tc-text-muted); font-size: .7em; letter-spacing: .06em; }
+  .paperFrame { border: var(--tc-line) solid rgba(143, 160, 197, .22); border-radius: var(--tc-radius-card); background: rgba(10, 17, 40, .55); padding: 14px; box-sizing: border-box; font-size: 14.5px; line-height: 1.7; }
+  .creditGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .creditGrid .cWide { grid-column: 1 / -1; }
+  .cCard, .aCard { --cat: var(--tc-line-muted); border-radius: var(--tc-radius-btn); padding: 10px 14px 12px; min-width: 0; break-inside: avoid; overflow-wrap: anywhere;
+    background: rgba(16, 27, 58, .95); border: var(--tc-line) solid color-mix(in srgb, var(--cat) 55%, transparent); border-left: 4px solid var(--cat); }
+  .cCard h3, .aCard h3 { margin: 0 0 6px; font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 6px; color: var(--cat); }
+  .cCard p, .aCard p { margin: 0 0 6px; } .cCard p:last-child, .aCard p:last-child { margin-bottom: 0; }
+  .cIc { font-size: 18px; line-height: 1; }
+  .cPink { --cat: #FF6FB0; } .cOrange { --cat: #FFA24D; } .cBlue { --cat: #5AA9FF; } .cGreen { --cat: #5FD68A; } .cYellow { --cat: #FFD15C; }
+  .cCard dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+  .cCard dt { font-weight: 800; white-space: nowrap; } .cCard dd { margin: 0; min-width: 0; }
+  .cLead { font-weight: 800; }
+  .cThanksNames { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+  .cThanksNames li { font-weight: 700; color: var(--tc-text); }
+  .aboutGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .aboutCol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .aCard { --cat: #7FE9FF; border-color: rgba(143, 160, 197, .3); border-left-color: rgba(0, 240, 255, .6); }
+  .paperScreen a { color: #7FE9FF; }
+  .paperScreen a:hover { color: var(--tc-text); }
+  .paperScreen a:focus-visible { outline: 2px solid var(--tc-cyan); outline-offset: 2px; border-radius: 3px; }
+  .paperScreen .creditUrl { word-break: break-all; text-underline-offset: 2px; }
+  .paperBack { display: flex; margin: 18px auto 0; min-width: 200px; min-height: 46px; padding: 10px 26px; font-size: 17px; }
+  /* v0.38 レビュー対応で正式な仕様:幅 599px 以下は、縦・横を問わず1列(スマホ横でも幅が 599px 以下なら1列) */
+  @media (max-width: 599px) {
+    .creditGrid, .aboutGrid { grid-template-columns: 1fr; }
+    .ribbonTitle .rEn { display: none; }
+    .paperFrame { padding: 10px; }
+  }
+  /* v0.38 2-1 クレジット・本作品について:見出しともどるを固定し、本文(.paperFrame)だけをスクロールする。
+     PC・スマホ縦:見出しを上、もどるを下に固定。スマホ横(横向き・高さ 539px 以下・幅 480px 以上):見出しを小さくし、右隣にもどるを並べて上に固定 */
+  .paperScreen { overflow: hidden; }
+  .paperInner { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "head" "body" "back"; padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+  .paperInner > .ribbonTitle { grid-area: head; margin-bottom: 12px; }
+  .paperInner > .paperFrame { grid-area: body; min-height: 0; align-content: start; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+  .paperInner > .paperBack { grid-area: back; margin: 12px auto 0; }
+  @media (orientation: landscape) and (max-height: 539px) and (min-width: 480px) {
+    .paperInner { grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas: ". head back ." "body body body body"; column-gap: 10px; padding-top: 16px !important; }
+    .paperInner > .ribbonTitle { margin: 0 0 8px; align-self: center; }
+    .paperInner > .ribbonTitle > span { padding: 3px 14px 6px; font-size: 15px; }
+    .paperInner > .paperBack { margin: 0 0 8px; align-self: center; min-width: 0; min-height: 36px; padding: 4px 14px; font-size: 14px; }
+  }

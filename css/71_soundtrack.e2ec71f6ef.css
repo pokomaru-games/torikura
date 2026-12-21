@@ -1,0 +1,99 @@
+/* サントラ第二弾。共通オプションの枠・タブ・閉じるは第一弾を共用する。
+   2026-12-17 UIデザイン統一 第三弾:色は共通UIの変数へ。スライダーは共通の .tc-slider、ジャケットは新ロゴ(濃紺の地)。並べ方・大きさは従来どおり */
+#settings[data-tab=tracks] .setModal { max-width:1000px; }
+#settings[data-tab=tracks] .setBody { overflow:hidden; }
+#settings[data-tab=tracks] #setRows { height:100%; }
+.soundtrack { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:18px; height:100%; min-width:0; min-height:0; }
+.musicPlayer,.musicListPanel { border:1px solid rgba(143, 160, 197, .24); border-radius:var(--tc-radius-btn); background:var(--tc-surface-2); box-sizing:border-box; min-width:0; min-height:0; padding:16px; }
+.musicPlayer { display:flex; flex-direction:column; gap:8px; overflow-y:auto; scrollbar-width:thin; overscroll-behavior:contain; touch-action:pan-y; }
+.albumCover { flex:none; display:flex; flex-direction:column; justify-content:center; gap:12px; width:clamp(96px,calc(100dvh - 700px),176px); aspect-ratio:1; align-self:center; border-radius:10px; box-sizing:border-box; padding:12px; background:radial-gradient(ellipse at 50% 30%, #1A2955, var(--tc-bg) 75%); border:1px solid rgba(0, 240, 255, .35); box-shadow:0 5px 14px #0005; }
+.albumCover img { display:block; width:100%; height:auto; object-fit:contain; }
+.albumCover span { font-size:9px; text-align:center; line-height:1.5; color:var(--tc-text-muted); }
+#settings .musicPlayer #previewStatus { font-size:11px; line-height:1.35; color:#7FE9FF; margin:0; min-height:15px; overflow-wrap:break-word; }
+#settings .musicPlayer h3 { font-size:16px; line-height:1.35; margin:0; border:0; overflow-wrap:break-word; word-break:normal; }
+#trackVisualizer { display:block; flex:none; width:100%; height:42px; border-radius:0; }
+.trackTimes { display:flex; justify-content:space-between; font-size:11px; color:#A9B6D3; font-variant-numeric:tabular-nums; }
+/* 再生位置・音量のスライダーは共通の .tc-slider(埋まる幅は --level から。css/70 の #settings input.tc-slider)。ここは高さだけ */
+#settings .musicRange { margin:0; padding:0; min-height:22px; height:22px; width:100%; min-width:0; touch-action:pan-y; }
+#settings .musicRange::-webkit-slider-runnable-track { height:6px; }
+#settings .musicRange::-webkit-slider-thumb { width:16px; height:16px; margin-top:-6px; }
+#settings .musicRange::-moz-range-thumb { width:12px; height:12px; }
+.trackControls { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
+#settings .musicButton { position:relative; display:grid; place-items:center; width:100%; min-width:0; height:36px; padding:5px; border:1px solid var(--tc-line-muted); border-radius:8px; background:rgba(16, 27, 58, .9); color:#C9D3EA; cursor:pointer; }
+.musicButton svg { display:block; width:20px; height:20px; }
+#settings .musicButton.on,#settings #trackPlay { color:var(--tc-text); border-color:rgba(0, 240, 255, .7); background:var(--tc-surface); box-shadow:var(--tc-glow-cyan); }
+#trackRepeat[data-mode=one]::after { content:'1'; position:absolute; top:0; right:3px; font-size:10px; color:#FFB3D9; font-weight:700; }
+#settings .trackModes { font-size:9px; line-height:1.5; margin:0; color:#A9B6D3; }
+.trackVolume { display:grid; grid-template-columns:auto minmax(24px,1fr) 34px 30px; align-items:center; gap:6px; }
+.trackVolume label,.trackVolume output { font-size:11px; color:#C9D3EA; font-variant-numeric:tabular-nums; }
+.trackVolume output { text-align:right; }
+#settings .trackVolume .musicButton { height:30px; padding:4px; }
+.trackVolume svg { width:17px; height:17px; }
+#settings .trackNotice { font-size:10px; line-height:1.3; min-height:13px; margin:0; color:#FFB3D9; }
+.musicListPanel { display:flex; flex-direction:column; gap:10px; }
+.musicListHeading { display:flex; justify-content:space-between; align-items:baseline; flex:none; }
+#settings .musicListHeading h3 { font-size:14px; margin:0; padding:0; border:0; }
+.musicListHeading>span { font-size:11px; color:#A9B6D3; }
+.musicList { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:thin; scrollbar-color:#5A6A92 #101B3A; padding:2px; }
+#settings .trackRow { display:grid; grid-template-columns:20px 16px minmax(0,1fr) 40px; gap:6px; align-items:center; width:100%; min-height:48px; box-sizing:border-box; padding:9px 10px; margin:0 0 6px; text-align:left; color:#E6ECFA; background:rgba(16, 27, 58, .9); border:1px solid rgba(143, 160, 197, .24); border-radius:8px; cursor:pointer; }
+#settings .trackRow.selected { background:var(--tc-surface); border-color:rgba(0, 240, 255, .7); }
+#settings .trackRow.playing { box-shadow:var(--tc-glow-cyan),inset 3px 0 var(--tc-pink); }
+.trackNumber { color:var(--tc-text-muted); font-size:10px; }
+.trackState { color:#A9B6D3; }.trackState svg { width:14px; height:14px; display:block; }
+.trackRow.playing .trackState { color:#FF4FA3; }
+.trackRowName { font-size:13px; line-height:1.4; font-weight:700; min-width:0; overflow-wrap:break-word; word-break:normal; }
+.trackRowTime { font-size:11px; text-align:right; color:#A9B6D3; font-variant-numeric:tabular-nums; }
+/* 縦はプレイヤーと一覧を上下へ。プレイヤーの余白を詰めて楽曲一覧を広く確保。 */
+@media (max-width:600px) and (orientation:portrait) {
+  .soundtrack { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(140px,1fr); gap:8px; }
+  .musicPlayer { display:grid; grid-template-columns:68px minmax(0,1fr); grid-template-rows:auto; gap:3px 9px; padding:9px 10px; }
+  .musicPlayer .albumCover { grid-column:1; grid-row:1/4; align-self:start; width:68px; padding:5px; gap:4px; }
+  .albumCover span { font-size:6.5px; line-height:1.25; }
+  .musicPlayer #previewStatus { grid-column:2; grid-row:1; font-size:10px; min-height:13px; }
+  .musicPlayer #trackName { grid-column:2; grid-row:2; }
+  .musicPlayer #trackVisualizer { grid-column:2; grid-row:3; height:22px; }
+  .musicPlayer>:is(.trackTimes,.musicRange,.trackControls,.trackModes,.trackVolume,.trackNotice) { grid-column:1/-1; }
+  #settings .musicPlayer h3 { font-size:13.5px; line-height:1.3; }
+  #settings .musicButton { height:34px; padding:4px; }
+  .trackVolume { gap:5px; }
+  #settings .trackModes { font-size:9px; line-height:1.3; }
+  #settings .trackNotice { min-height:0; }
+  .musicListPanel { padding:9px 10px; gap:6px; }
+  #settings .trackRow { min-height:40px; padding:6px 8px; margin-bottom:5px; }
+  .trackRowName { font-size:12px; }
+}
+/* スマホ横: 左側プレイヤー(音量まで初期表示で到達)＋右側独立スクロール楽曲一覧の2カラムを維持 */
+@media (orientation:landscape) and (max-height:539px) and (min-width:480px) {
+  #settings[data-tab=tracks] .setBody { overflow:hidden; }
+  #settings[data-tab=tracks] #setRows { height:100%; }
+  .soundtrack { grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); grid-template-rows:minmax(0,1fr); gap:8px; height:100%; }
+  .musicPlayer { display:grid; grid-template-columns:52px minmax(0,1fr); align-content:start; gap:2px 7px; padding:7px 8px; }
+  .musicPlayer .albumCover { grid-column:1; grid-row:1/4; align-self:start; width:52px; padding:3px; gap:2px; border-radius:7px; }
+  .albumCover span { font-size:5.5px; line-height:1.2; }
+  .musicPlayer #previewStatus { grid-column:2; grid-row:1; font-size:9.5px; min-height:12px; }
+  .musicPlayer #trackName { grid-column:2; grid-row:2; }
+  #settings .musicPlayer h3 { font-size:12px; line-height:1.25; }
+  .musicPlayer #trackVisualizer { grid-column:2; grid-row:3; height:16px; }
+  .musicPlayer>:is(.trackTimes,.musicRange,.trackControls,.trackModes,.trackVolume,.trackNotice) { grid-column:1/-1; }
+  .trackTimes { font-size:10px; }
+  #settings .musicRange { min-height:18px; height:18px; }
+  .trackControls { gap:4px; }
+  #settings .musicButton { height:28px; padding:3px; }
+  .musicButton svg { width:16px; height:16px; }
+  .trackVolume { gap:4px; grid-template-columns:auto minmax(24px,1fr) 30px 28px; }
+  #settings .trackVolume .musicButton { height:26px; padding:3px; }
+  .trackVolume svg { width:15px; height:15px; }
+  #settings .trackModes { font-size:8.5px; line-height:1.25; }
+  #settings .trackNotice { font-size:9px; min-height:0; }
+  .musicListPanel { padding:7px 8px; gap:5px; }
+  #settings .musicListHeading h3 { font-size:12.5px; }
+  #settings .trackRow { grid-template-columns:16px 12px minmax(0,1fr) 34px; gap:4px; padding:5px 6px; min-height:34px; margin-bottom:4px; }
+  .trackRowName { font-size:11px; line-height:1.3; }
+  .trackRowTime { font-size:10px; }
+}
+@media (max-height:520px) and (orientation:portrait), (max-width:479px) and (orientation:landscape) {
+  #settings[data-tab=tracks] .setBody { overflow-y:auto; }
+  #settings[data-tab=tracks] #setRows { height:auto; }
+  .soundtrack { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 200px; height:auto; }
+  .musicPlayer { overflow:visible; }
+}

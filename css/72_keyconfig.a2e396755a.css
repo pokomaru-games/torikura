@@ -1,0 +1,96 @@
+/* tric crac css/72_keyconfig.css — オプション第三弾 PC用キーコンフィグ（B案ダーク基調・ネオン＆パステル枠線継承）
+   2026-12-17 UIデザイン統一 第三弾:面・枠の色を共通UIの変数へ。キー待ち(ピンク)・エラー・成功の状態の色は残す。取消は共通の .tc-btn--back */
+#settings .kcRoot { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#settings .kcStatus {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(143, 160, 197, .24);
+  background: rgba(10, 17, 40, .7); color: var(--set-muted); font-size: 12.5px; line-height: 1.45;
+}
+#settings .kcStatus.waiting {
+  border-color: var(--set-pink); background: rgba(84, 38, 68, .55); color: #ffe3f5;
+  box-shadow: 0 0 12px rgba(234, 161, 209, .32);
+}
+#settings .kcStatus.error {
+  border-color: #ff7e9a; background: rgba(96, 30, 48, .58); color: #ffd9e2;
+  box-shadow: 0 0 10px rgba(255, 126, 154, .28);
+}
+#settings .kcStatus.ok {
+  border-color: var(--set-cyan); background: rgba(26, 68, 84, .52); color: #dffaff;
+}
+#settings .kcStatusText { flex: 1 1 220px; min-width: 0; }
+#settings .kcCard {
+  padding: 12px 14px; border: 1px solid rgba(143, 160, 197, .24); border-radius: var(--tc-radius-btn);
+  background: var(--tc-surface-2);
+}
+#settings .kcCard h3 { margin: 0 0 8px; font-size: 14.5px; color: var(--set-ink); letter-spacing: .03em; }
+#settings .kcGrid { display: grid; gap: 8px 18px; }
+#settings .kcMoveGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#settings .kcActionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#settings .kcRow {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0;
+}
+#settings .kcActionGrid .kcRow {
+  flex-direction: column; align-items: stretch; gap: 6px;
+  padding: 8px 10px; border-radius: 10px; background: rgba(10, 17, 40, .5); border: 1px solid rgba(143, 160, 197, .2);
+}
+#settings .kcLabel {
+  font-size: 14px; font-weight: 800; color: var(--set-ink); white-space: nowrap; flex: 0 0 auto;
+}
+#settings .kcMoveGrid .kcLabel { min-width: 1.8em; font-size: 15px; }
+#settings .kcSlots {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: 1 1 auto; min-width: 0;
+}
+#settings .kcSlotWrap {
+  position: relative; display: flex; align-items: stretch; min-width: 0;
+}
+#settings .kcKeyBtn {
+  flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 5px 10px; border-radius: 9px;
+  border: 1.5px solid #5A6A92; background: rgba(16, 27, 58, .95);
+  color: var(--tc-text); font: inherit; font-size: 14px; font-weight: 800; letter-spacing: .02em;
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 6px rgba(6,10,20,.32);
+  transition: border-color .14s, box-shadow .14s, background .14s;
+}
+#settings .kcSlotWrap:has(.kcClearBtn) .kcKeyBtn { padding-right: 26px; }
+#settings .kcKeyBtn:hover { border-color: var(--set-cyan); }
+#settings .kcKeyBtn.empty {
+  border-style: dashed; border-color: var(--tc-line-muted); background: rgba(10, 17, 40, .5);
+  color: var(--tc-text-muted); font-size: 12.5px; font-weight: 700; box-shadow: none;
+}
+#settings .kcKeyBtn.empty:hover { border-color: var(--set-cyan); color: #d0deef; }
+#settings .kcKeyBtn.waiting {
+  border: 2px solid var(--set-pink);
+  background: linear-gradient(135deg, rgba(114, 46, 88, .92), rgba(74, 38, 78, .92));
+  color: #ffe8f6; font-size: 12.5px;
+  box-shadow: 0 0 0 2px rgba(234, 161, 209, .28), 0 0 14px rgba(234, 161, 209, .45);
+}
+#settings .kcClearBtn {
+  position: absolute; top: 50%; right: 4px; transform: translateY(-50%);
+  width: 22px; height: 22px; padding: 0; border-radius: 6px;
+  border: 1px solid rgba(154, 174, 204, .35); background: rgba(18, 25, 39, .82);
+  color: #b8c5dc; font: inherit; font-size: 13px; font-weight: 900; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+#settings .kcClearBtn:hover { border-color: var(--set-pink); color: #ffd9f0; background: rgba(94, 38, 66, .9); }
+#settings .kcResetCard {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px;
+}
+#settings .kcResetBtn {
+  min-height: 36px; padding: 6px 16px; border-radius: 9px;
+  border: 1.5px solid #c96b8e; background: linear-gradient(180deg, #5d2d45, #472135);
+  color: #ffe4ef; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 0 10px rgba(234, 161, 209, .2);
+}
+#settings .kcResetBtn.confirm {
+  border-color: #ff7e9a; background: linear-gradient(180deg, #8b3353, #6a243e); color: #fff;
+}
+#settings .kcResetHint { font-size: 12px; color: var(--set-muted); }
+#settings .kcConfirmWrap {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%;
+}
+#settings .kcConfirmMsg { flex: 1 1 200px; font-size: 13.5px; font-weight: 800; color: #ffe0ee; }
+#settings .kcCancelBtn { min-height: 36px; padding: 6px 14px; font-size: 13px; } /* 色は共通の .tc-btn--back */
+@media (max-width: 580px) {
+  #settings .kcMoveGrid, #settings .kcActionGrid { grid-template-columns: minmax(0, 1fr); }
+}

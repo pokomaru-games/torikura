@@ -1,0 +1,367 @@
+/* tric crac css/50_select.css — キャラクター選択・難易度ボタン(v0.35 の <style> 650〜1024 行目を機械的に切り出し。docs/architecture.md 参照) */
+  /* ===== v0.33 キャラクター選択画面(PC / スマホ縦 / スマホ横 3レイアウト) / v0.34 実表示領域・領域分離対応 ===== */
+  #select { overflow: hidden; }
+  #select .festInner { padding: 8px 12px 10px; gap: 8px; height: 100%; max-height: 100%; overflow: hidden; }
+  .selTopBar {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    min-height: 0;
+  }
+  .selHead { text-align: center; margin: 0; display: flex; align-items: center; justify-content: center; }
+  .selTitleImg { width: auto; max-width: min(100%, 320px); height: auto; max-height: 54px; object-fit: contain; display: block; filter: drop-shadow(0 3px 8px rgba(0,0,0,.5)); }
+  .selTitleFallback { display: none; margin: 0; }
+  .selHead.noImg .selTitleImg { display: none; }
+  .selHead.noImg .selTitleFallback { display: inline-flex; }
+  .selModeBadge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+    background: rgba(28, 34, 74, .88); border: 1px solid rgba(154, 174, 255, .48);
+    font-size: 12px; font-weight: 800; color: #dbe6ff; white-space: nowrap;
+  }
+  .selModeBadge b { color: #ffe27a; font-weight: 900; }
+  /* スマホ縦版(既定): 上=参加枠横並び / 中央=選択中キャラ / 下=基本性能+キャラ一覧 / 最下部=ナビ(領域分離) */
+  .selBody {
+    flex: 1 1 0; min-height: 0; width: 100%;
+    display: flex; flex-direction: column; gap: 8px;
+    overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 2px 1px 4px; box-sizing: border-box;
+  }
+  .selBody > * { flex-shrink: 0; }
+  #select .fNav { flex: 0 0 auto; padding-top: 6px; border-top: 1px solid rgba(154, 174, 255, .18); }
+  .selSlotsWrap { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .selTeamLegend {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px;
+    font-size: 11px; font-weight: 800; color: #dbe6ff;
+  }
+  .selTeamLegend .tChip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+  .selTeamLegend .tDot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 6px currentColor; }
+  .selSlots {
+    display: grid; grid-template-columns: repeat(var(--slot-n, 4), minmax(0, 1fr)); gap: 6px;
+  }
+  .sSlot {
+    --cc: #7fb2ff; --tc: var(--cc);
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-width: 0; min-height: 58px; padding: 6px 4px 5px; box-sizing: border-box;
+    background: rgba(20, 25, 58, .86); border: 1.5px solid rgba(138, 160, 255, .42); border-radius: 12px;
+    color: #f4f6ff; font: inherit; cursor: pointer; text-align: center;
+    transition: border-color .12s, box-shadow .12s, background .12s, transform .08s;
+  }
+  .sSlot.hasTeam { border-top: 4px solid var(--tc); }
+  .sSlot:hover, .sSlot:focus-visible { border-color: var(--cc); outline: none; }
+  .sSlot:active { transform: scale(.98); }
+  .sSlot.active {
+    border-color: #fff;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--cc) 36%, #1f254f), rgba(20, 25, 58, .94));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--cc) 78%, transparent), 0 0 18px color-mix(in srgb, var(--cc) 48%, transparent);
+  }
+  .sSlotAv {
+    position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--cc); flex: none; overflow: hidden;
+    border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.4), inset 0 -4px 0 rgba(0,0,0,.16);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .sSlotAv.hasFace::before, .sSlotAv.hasFace span,
+  .rCard .miniAv.hasFace::before, .rCard .miniAv.hasFace .mk,
+  .setupCastChip .cAv.hasFace::before, .setupCastChip .cAv.hasFace span { display: none; }
+  .charFaceImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; z-index: 2; }
+  .selHeroSprite {
+    position: relative; z-index: 1; display: block; height: 106px; width: auto; max-width: none;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.55));
+    transform-origin: calc(var(--ax, .5) * 100%) calc(var(--ay, .99) * 100%);
+    transform: translate(calc((.5 - var(--ax, .5)) * 100%), calc((1 - var(--ay, .99)) * 100%)) scale(var(--hs, 1));
+  }
+  .sSlotAv::before {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 36% 38%, #1b1f2a 0 1.8px, #fff 2.2px 4px, transparent 4.5px),
+      radial-gradient(circle at 64% 38%, #1b1f2a 0 1.8px, #fff 2.2px 4px, transparent 4.5px);
+  }
+  .sSlotAv span { position: relative; z-index: 1; font-size: 11px; line-height: 1; margin-bottom: 1px; }
+  .sSlotTx { min-width: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .sSlotWho { font-size: 11px; font-weight: 900; color: #dbe6ff; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .sSlot.active .sSlotWho { color: #fff; }
+  .sSlotNm { display: none; font-size: 12.5px; font-weight: 800; color: #eef2ff; overflow-wrap: anywhere; line-height: 1.2; }
+  .sSlotTeam { display: none; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55); white-space: nowrap; }
+  /* 選択中キャラクター中央ステージ */
+  .selStage {
+    --cc: #7fb2ff;
+    flex: 0 0 auto; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    background:
+      radial-gradient(circle at 32% 52%, color-mix(in srgb, var(--cc) 30%, transparent), transparent 62%),
+      rgba(18, 22, 52, .82);
+    border-color: color-mix(in srgb, var(--cc) 72%, rgba(154,174,255,.5));
+    box-shadow: 0 0 24px color-mix(in srgb, var(--cc) 22%, transparent), inset 0 1px 0 rgba(255,255,255,.12);
+    position: relative; overflow: hidden;
+  }
+  .selHeroVis {
+    --ring-w: 92px; --ring-h: 18px;
+    position: relative; flex: none; min-width: var(--ring-w);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: calc(var(--ring-h) / 2);
+  }
+  .selHeroGlow {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: var(--ring-w); height: var(--ring-h); box-sizing: border-box; border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--cc) 72%, #fff);
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--cc) 55%, transparent), transparent 72%);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--cc) 65%, transparent);
+    pointer-events: none;
+  }
+  .selHeroOrb {
+    position: relative; z-index: 1; width: 78px; height: 78px; border-radius: 50%;
+    background: var(--cc); border: 3.5px solid #fff;
+    box-shadow: 0 0 26px color-mix(in srgb, var(--cc) 62%, transparent), 0 8px 18px rgba(0,0,0,.45), inset 0 -10px 0 rgba(0,0,0,.16);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .selHeroOrb::before {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 35% 38%, #1b1f2a 0 4px, #fff 4.8px 9.5px, transparent 10.5px),
+      radial-gradient(circle at 65% 38%, #1b1f2a 0 4px, #fff 4.8px 9.5px, transparent 10.5px);
+  }
+  .selHeroOrb .mk { position: relative; z-index: 1; font-size: 26px; line-height: 1; margin-bottom: 6px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+  .selHeroImg { position: relative; z-index: 1; width: 86px; height: 86px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+  .selHeroInfo { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .selHeroTags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .selSlotPill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+    background: rgba(34, 42, 84, .92); border: 1px solid rgba(168, 186, 255, .52);
+    color: #eef3ff; font-size: 11.5px; font-weight: 900;
+  }
+  .selSlotPill.p1 { background: color-mix(in srgb, var(--cc) 36%, #242b56); border-color: color-mix(in srgb, var(--cc) 85%, #fff); color: #fff; }
+  .selTeamPill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55);
+  }
+  .selHeroName {
+    font-size: clamp(20px, 4.8vw, 28px); font-weight: 900; line-height: 1.2; color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,.55); word-break: break-word; overflow-wrap: anywhere;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .selHeroName .nmMk { font-size: .88em; flex: none; }
+  .selHeroExtra { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .selHeroExtra:empty { display: none; }
+  .selHeroDesc { margin: 0; font-size: 12.5px; line-height: 1.45; color: #dbe6ff; }
+  .charSkill { padding: 6px 9px; border-radius: 10px; background: rgba(10,14,32,.62); border: 1px solid color-mix(in srgb, var(--cc, #7fb2ff) 45%, #3a4359); font-size: 12px; line-height: 1.4; }
+  .charSkill b { color: #ffe27a; margin-right: 6px; }
+  /* サイド(基本性能 + キャラクター一覧) */
+  .selSide { flex: 1 0 auto; min-height: 0; min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .selStatsPanel { flex: 0 0 auto; padding: 9px 12px; order: 1; min-width: 0; }
+  .selRosterPanel { flex: 1 0 auto; min-height: 112px; min-width: 0; padding: 9px 10px; display: flex; flex-direction: column; order: 2; }
+  .selRosterScroll { flex: 0 1 auto; min-height: 0; min-width: 0; max-height: 220px; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; padding: 3px 2px 2px; -webkit-overflow-scrolling: touch; }
+  .stats { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 8px; align-items: center; font-size: 12.5px; min-width: 0; }
+  .stats.skillSummary { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; line-height: 1.4; overflow-wrap: anywhere; }
+  .skillSummary b { color: #ffe27a; font-size: 15px; }
+  .skillSummary small { color: #bdcbe5; font-size: 11px; }
+  .stats .stLbl { color: #dbe6ff; font-weight: 800; white-space: nowrap; }
+  .stats .stVal { font-size: 11.5px; font-weight: 900; color: #eef3ff; min-width: 24px; text-align: right; }
+  .segs { display: flex; gap: 3px; min-width: 0; }
+  .segs i { flex: 1; height: 10px; border-radius: 3px; background: rgba(64, 76, 122, .62); border: 1px solid rgba(154,174,255,.16); display: block; }
+  .segs i.on { background: var(--cc, #ff6fb5); border-color: rgba(255,255,255,.35); box-shadow: 0 0 8px color-mix(in srgb, var(--cc, #ff6fb5) 60%, transparent); }
+  .rGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; min-width: 0; } /* 2026-12-14 5人目(シロ)追加でスマホ縦は1段5列(4列だと5枚目が2段目で切れる)。2026-12-15 6人目(ばあちゃる)追加で1段6列、7人目(もこ田めめめ)追加で1段7列。スマホ横・PCは下のメディアクエリで上書き */
+  .rCard {
+    --cc: #7fb2ff;
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    padding: 18px 4px 7px; min-height: 80px; min-width: 0; box-sizing: border-box; overflow: hidden;
+    background: rgba(24, 30, 66, .88); border: 1.5px solid rgba(138, 160, 255, .42); border-radius: 12px;
+    color: #f4f6ff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+    transition: transform .08s, border-color .12s, background .12s, box-shadow .12s;
+  }
+  .rCard:hover, .rCard:focus-visible { border-color: var(--cc); background: rgba(34, 42, 86, .95); outline: none; }
+  .rCard:active { transform: scale(.97); }
+  .rCard.on {
+    border-color: #fff;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cc) 34%, #252d62), rgba(24, 30, 66, .95));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--cc) 76%, transparent), 0 0 16px color-mix(in srgb, var(--cc) 45%, transparent);
+  }
+  .rCard .miniAv {
+    position: relative; width: 38px; height: 38px; border-radius: 50%; background: var(--cc); flex: none; overflow: hidden;
+    border: 2px solid rgba(255,255,255,.9); box-shadow: 0 3px 8px rgba(0,0,0,.38), inset 0 -4px 0 rgba(0,0,0,.16);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .rCard .miniAv::before {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 36% 38%, #1b1f2a 0 2px, #fff 2.5px 4.5px, transparent 5px),
+      radial-gradient(circle at 64% 38%, #1b1f2a 0 2px, #fff 2.5px 4.5px, transparent 5px);
+  }
+  .rCard .mk { position: relative; z-index: 1; font-size: 13px; line-height: 1; margin-bottom: 2px; }
+  .rCard .cName { width: 100%; line-height: 1.2; overflow-wrap: anywhere; word-break: break-word; font-size: 12px; }
+  .rCard .bar { width: 68%; height: 3px; border-radius: 999px; background: var(--cc); flex: none; }
+  .rCard .ownerTag {
+    position: absolute; top: 3px; left: 3px; padding: 1px 5px; border-radius: 6px;
+    background: rgba(10, 14, 32, .9); border: 1px solid rgba(255,255,255,.28);
+    color: #fff; font-size: 10px; font-weight: 900; line-height: 1.2; z-index: 2; white-space: nowrap;
+  }
+  .rCard.on .ownerTag { background: var(--cc); border-color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+  .rCard.on.lightCc .ownerTag { color: #1b2346; text-shadow: none; } /* 2026-12-14 明るい推し色(シロ)の上は濃紺文字 */
+  .selNote { flex: 0 0 auto; font-size: 11.5px; color: #c7d5f8; text-align: center; line-height: 1.3; margin: 0; }
+  .selNote:empty { display: none; }
+  /* スマホ縦 375x812+ のゆったり縦レイアウト */
+  @media (max-width: 899px) and (min-height: 700px) {
+    #select .festInner { padding: 12px 14px 14px; gap: 10px; }
+    .selTitleImg { max-height: 62px; }
+    .selStage { flex-direction: column; text-align: center; padding: 14px 12px 12px; gap: 8px; }
+    .selHeroOrb { width: 102px; height: 102px; }
+    .selHeroVis { --ring-w: 118px; --ring-h: 22px; }
+    .selHeroSprite { height: 138px; }
+    .selHeroOrb .mk { font-size: 34px; margin-bottom: 8px; }
+    .selHeroInfo { align-items: center; }
+    .selHeroTags { justify-content: center; }
+    .selHeroName { justify-content: center; }
+    .sSlot { min-height: 66px; }
+    .sSlotAv { width: 38px; height: 38px; }
+    .rCard { min-height: 86px; }
+  }
+  /* スマホ縦 320px 幅(320x500 / 320x568 等) コンパクト最適化(文字切れ防止・内容領域スクロール分離) */
+  @media (max-width: 359px) {
+    #select .festInner { padding: 6px 8px 8px; gap: 6px; }
+    .selTitleImg { max-height: 38px; }
+    .selModeBadge { font-size: 11px; padding: 3px 9px; }
+    .selBody { gap: 6px; }
+    .sSlot { min-height: 52px; padding: 4px 2px; gap: 2px; border-radius: 10px; }
+    .sSlotAv { width: 28px; height: 28px; }
+    .sSlotWho { font-size: 10.5px; }
+    .selStage { padding: 8px 10px; gap: 10px; }
+    .selHeroOrb { width: 64px; height: 64px; border-width: 3px; }
+    .selHeroVis { --ring-w: 76px; --ring-h: 14px; }
+    .selHeroSprite { height: 84px; }
+    .selHeroOrb .mk { font-size: 22px; margin-bottom: 4px; }
+    .selHeroName { font-size: 18px; }
+    .selStatsPanel, .selRosterPanel { padding: 7px 8px; }
+    .selRosterPanel { min-height: 98px; }
+    .fSecTitle { font-size: 12px; margin-bottom: 5px; }
+    .stats { font-size: 11.5px; gap: 4px 6px; }
+    .segs i { height: 8px; }
+    .rGrid { gap: 5px; }
+    .rCard { padding: 15px 2px 5px; min-height: 72px; font-size: 11px; }
+    .rCard .miniAv { width: 28px; height: 28px; }
+    .rCard .cName { font-size: 11px; }
+    .fNavBtn { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+  }
+  /* スマホ横版(568x320 / 812x375 / 844x390): 左=参加枠縦並び / 中央=選択中キャラ / 右=基本性能(上)+キャラ一覧(下) */
+  @media (min-width: 520px) and (max-height: 539px) {
+    #select .festInner { padding: 5px 10px 6px; gap: 5px; }
+    .selTopBar { gap: 8px; }
+    .selTitleImg { max-height: 30px; }
+    .selTitleFallback { font-size: 17px; }
+    .selModeBadge { font-size: 11px; padding: 2px 9px; }
+    .selBody {
+      display: grid;
+      grid-template-columns: minmax(108px, 22fr) minmax(0, 39fr) minmax(0, 39fr);
+      gap: 8px; align-items: stretch; width: 100%; min-width: 0; overflow: hidden; padding: 0;
+    }
+    .selBody > * { flex-shrink: initial; }
+    #select .fNav { padding-top: 4px; }
+    .selSlotsWrap { min-height: 0; overflow-y: auto; }
+    .selTeamLegend { display: none; }
+    .selSlots { display: flex; flex-direction: column; gap: 5px; }
+    .sSlot {
+      flex-direction: row; justify-content: flex-start; text-align: left;
+      padding: 5px 7px; gap: 7px; min-height: 44px; border-radius: 11px;
+    }
+    .sSlot.hasTeam { border-top: 1.5px solid rgba(138,160,255,.42); border-left: 4px solid var(--tc); }
+    .sSlot.active.hasTeam { border-top-color: #fff; border-left-color: var(--tc); }
+    .sSlotAv { width: 28px; height: 28px; }
+    .sSlotTx { align-items: flex-start; }
+    .sSlotWho { font-size: 10.5px; }
+    .sSlotNm { display: block; font-size: 12px; }
+    .selStage { flex-direction: column; text-align: center; padding: 8px 10px; gap: 6px; min-height: 0; }
+    .selHeroOrb { width: 82px; height: 82px; }
+    .selHeroVis { --ring-w: 96px; --ring-h: 16px; }
+    .selHeroSprite { height: 106px; }
+    .selHeroOrb .mk { font-size: 27px; margin-bottom: 6px; }
+    .selHeroInfo { flex: 0 0 auto; align-items: center; gap: 3px; }
+    .selHeroTags { justify-content: center; }
+    .selHeroName { font-size: 19px; justify-content: center; }
+    .selSide { flex: initial; min-height: 0; overflow: hidden; gap: 6px; }
+    .selStatsPanel { order: 1; padding: 6px 9px; }
+    .selRosterPanel { flex: 1 1 0; order: 2; padding: 6px 8px; min-height: 0; }
+    .selRosterScroll { flex: 1 1 0; max-height: none; }
+    .fSecTitle { font-size: 11.5px; margin-bottom: 4px; }
+    .stats { font-size: 11px; gap: 3px 6px; }
+    .stats .stVal { font-size: 10.5px; }
+    .segs i { height: 7px; }
+    .rGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .rCard { padding: 14px 2px 4px; min-height: 62px; gap: 2px; border-radius: 10px; }
+    .rCard .miniAv { width: 24px; height: 24px; border-width: 1.5px; }
+    .rCard .mk { font-size: 10px; }
+    .rCard .cName { font-size: 11px; }
+    .rCard .ownerTag { font-size: 9.5px; padding: 0 4px; }
+    .selNote { display: none; }
+    .fNav { gap: 10px; }
+    .fNavBtn { min-height: 38px; padding: 7px 16px; font-size: 14px; }
+  }
+  @media (min-width: 720px) and (min-height: 360px) and (max-height: 539px) {
+    .selTitleImg { max-height: 38px; }
+    .selHeroOrb { width: 104px; height: 104px; }
+    .selHeroVis { --ring-w: 120px; --ring-h: 20px; }
+    .selHeroSprite { height: 132px; }
+    .selHeroOrb .mk { font-size: 34px; }
+    .selHeroName { font-size: 22px; }
+    .sSlot { min-height: 50px; padding: 6px 9px; }
+    .sSlotAv { width: 32px; height: 32px; }
+    .rCard { min-height: 68px; }
+    .rCard .miniAv { width: 32px; height: 32px; }
+  }
+  /* PC版(900px以上・高さ540px以上): 左20%=参加枠縦並び / 中央45%=選択中キャラ大 / 右35%=一覧(上)+基本性能(下) */
+  @media (min-width: 900px) and (min-height: 540px) {
+    #select .festInner { padding: 12px 24px 16px; gap: 12px; }
+    .selTitleImg { max-height: 76px; max-width: 400px; }
+    .selModeBadge { font-size: 13px; padding: 5px 14px; }
+    .selBody {
+      display: grid;
+      grid-template-columns: minmax(0, 20fr) minmax(0, 45fr) minmax(0, 35fr);
+      gap: 16px; align-items: stretch; width: 100%; min-width: 0; overflow: hidden; padding: 0;
+    }
+    .selBody > * { flex-shrink: initial; }
+    #select .fNav { border-top-color: transparent; padding-top: 0; }
+    .selSlotsWrap { min-height: 0; overflow-y: auto; padding: 2px; }
+    .selTeamLegend { display: none; }
+    .selSlots { display: flex; flex-direction: column; gap: 10px; }
+    .sSlot {
+      flex-direction: row; justify-content: flex-start; text-align: left;
+      padding: 11px 12px; gap: 11px; min-height: 68px; border-radius: 14px;
+    }
+    .sSlot.hasTeam { border-top: 1.5px solid rgba(138,160,255,.42); border-left: 5px solid var(--tc); }
+    .sSlot.active.hasTeam { border-top-color: #fff; border-left-color: var(--tc); }
+    .sSlotAv { width: 42px; height: 42px; }
+    .sSlotAv span { font-size: 14px; }
+    .sSlotTx { align-items: flex-start; gap: 2px; }
+    .sSlotWho { font-size: 12px; }
+    .sSlotNm { display: block; font-size: 15px; }
+    .sSlotTeam { display: inline-block; margin-top: 2px; }
+    .selStage { flex-direction: column; text-align: center; padding: 24px 20px; gap: 14px; }
+    .selHeroOrb { width: 168px; height: 168px; border-width: 5px; }
+    .selHeroVis { --ring-w: 186px; --ring-h: 32px; }
+    .selHeroSprite { height: 224px; }
+    .selHeroOrb::before {
+      background-image:
+        radial-gradient(circle at 35% 38%, #1b1f2a 0 8px, #fff 9.5px 19px, transparent 21px),
+        radial-gradient(circle at 65% 38%, #1b1f2a 0 8px, #fff 9.5px 19px, transparent 21px);
+    }
+    .selHeroOrb .mk { font-size: 56px; margin-bottom: 12px; }
+    .selHeroImg { width: 184px; height: 184px; }
+    .selHeroInfo { flex: 0 0 auto; align-items: center; gap: 8px; max-width: 92%; }
+    .selHeroTags { justify-content: center; gap: 8px; }
+    .selSlotPill { font-size: 13px; padding: 3px 12px; }
+    .selHeroName { font-size: 32px; justify-content: center; }
+    .selSide { flex: initial; min-height: 0; overflow: hidden; gap: 12px; }
+    .selRosterPanel { flex: 1 1 0; min-height: 0; order: 1; padding: 12px 14px; }
+    .selRosterScroll { flex: 1 1 0; max-height: none; }
+    .selStatsPanel { order: 2; padding: 12px 14px; }
+    .fSecTitle { font-size: 14px; margin-bottom: 8px; }
+    .rGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } /* 2026-12-15 7人目(もこ田めめめ)追加で2列→3列(2列4段だと7枚目が一覧の枠で切れてスクロールになる。3列3段なら収まる) */
+    .rCard { padding: 18px 8px 10px; min-height: 104px; gap: 6px; }
+    .rCard .miniAv { width: 48px; height: 48px; }
+    .rCard .mk { font-size: 16px; }
+    .rCard .cName { font-size: 14px; }
+    .rCard .ownerTag { font-size: 11px; padding: 2px 6px; top: 5px; left: 5px; }
+    .stats { font-size: 13.5px; gap: 7px 10px; }
+    .stats .stVal { font-size: 12.5px; }
+    .segs i { height: 11px; }
+    .fNav { gap: 18px; max-width: 620px; }
+    .fNavBtn { min-height: 50px; font-size: 18px; padding: 12px 26px; }
+  }
+  /* 難易度ボタン。2026-12-17 第二弾:色・枠・選択中は共通の .tc-btn--toggle(選択中は aria-pressed="true" でネオン枠)。
+     以前の難易度ごとの色分け(緑・青・オレンジ・ピンク)はやめ、ここは大きさと並べ方だけ */
+  .diffOpts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; min-width: 0; box-sizing: border-box; }
+  .diffBtn { padding: 9px 4px; min-height: 40px; min-width: 0; font-size: 13px; font-weight: 900; letter-spacing: .04em; text-align: center; overflow: hidden; text-overflow: ellipsis; }

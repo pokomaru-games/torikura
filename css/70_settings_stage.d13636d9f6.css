@@ -1,0 +1,258 @@
+/* tric crac css/70_settings_stage.css — オプション(3タブ)・ステージ一覧(v0.35 の <style> 1143〜1250 行目を機械的に切り出し。docs/architecture.md 参照) */
+  /* v0.35 オプション画面(3タブ構成: PC/スマホ縦=上部タブ、スマホ横=左側タブ。タブ・閉じる常時表示、設定内容のみスクロール) */
+  #settings {
+    position: fixed; inset: 0; width: 100%; max-width: 100%; background: rgba(10,12,20,.95); display: none; overflow: hidden; z-index: 10;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-sizing: border-box; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  }
+  .setModal {
+    max-width: min(560px, 100%); width: 100%; min-width: 0; height: 100%; max-height: 100%; margin: 0 auto;
+    padding: 14px 16px 14px; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+  }
+  .setHead { flex: 0 0 auto; min-width: 0; }
+  .setMain { flex: 1 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .setTabs {
+    flex: 0 0 auto; min-width: 0; display: flex; gap: 6px; padding: 4px; border-radius: 12px;
+    background: #171c28; border: 1px solid #2e374d; box-sizing: border-box;
+  }
+  /* タブの色・枠・選択中の見た目は共通の .tc-tab(2026-12-17 第三弾)。ここは並べ方と大きさだけ */
+  .setTab {
+    flex: 1 1 0; min-width: 0; min-height: 40px; padding: 8px 10px;
+    font: inherit; font-size: 14px; font-weight: 800; line-height: 1.25;
+    cursor: pointer; white-space: nowrap; transition: background-color .14s, color .14s, border-color .14s;
+  }
+  .setBody {
+    flex: 1 1 0; min-height: 0; min-width: 0; max-width: 100%; overflow-y: auto; overflow-x: hidden;
+    touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 4px 2px 8px; box-sizing: border-box;
+  }
+  #setRows { min-width: 0; max-width: 100%; }
+  #settings .row { min-width: 0; max-width: 100%; }
+  #settings .row label { font-size: 13px; line-height: 1.35; }
+  #settings .opts { min-width: 0; max-width: 100%; }
+  #settings .opt { font-size: 13.5px; line-height: 1.3; min-height: 40px; max-width: 100%; box-sizing: border-box; }
+  #settings .note { font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+  .setFoot {
+    flex: 0 0 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px;
+    padding-top: 10px; border-top: 1px solid #2b3347;
+  }
+  /* v0.14/v0.33 ステージの一覧(対戦設定・DEBUG・設定の上に重ねる)と、試合開始のときのステージ名 */
+  #stagePick { position: fixed; inset: 0; background: linear-gradient(180deg, rgba(11,14,38,.97), rgba(30,20,58,.97)); display: none; overflow-y: auto; touch-action: pan-y; z-index: 20;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  #stagePick .inner { max-width: 560px; margin: 0 auto; padding: 18px 14px 32px; box-sizing: border-box; }
+  .selBtns { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; max-width: 520px; margin-left: auto; margin-right: auto; }
+  .selBtns .bigBtn { min-width: 0; flex: 1; }
+  #stagePick h2 { text-align: center; color: #ffe27a; margin: 0 0 12px; }
+  .stCard { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: rgba(24, 30, 66, .88); border: 2px solid rgba(138, 160, 255, .36); color: #eef1f8;
+    border-radius: 12px; padding: 9px; margin-bottom: 8px; cursor: pointer; font: inherit; }
+  .stCard:hover, .stCard:focus-visible { border-color: #ffd54f; outline: none; }
+  .stCard.on { border-color: #ff6fb5; background: rgba(46, 36, 92, .94); box-shadow: 0 0 12px rgba(255, 111, 181, .3); }
+  .stCard canvas { flex: none; width: 72px; height: 72px; border-radius: 4px; background: #1b1f2a; }
+  .stCard .nm { font-weight: 800; font-size: 15px; } .stCard .sz { font-size: 12px; opacity: .75; margin-left: 6px; font-weight: 400; }
+  .stCard .ds { font-size: 12px; opacity: .8; margin-top: 3px; line-height: 1.45; }
+  .stCard .rnd { flex: none; width: 72px; height: 72px; border-radius: 4px; background: #1b1f2a; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .stageCur { display: flex; gap: 8px; align-items: center; } .stageCur canvas { width: 40px; height: 40px; border-radius: 3px; flex: none; }
+  .stageCur .opt { flex: 1; text-align: left; }
+  #stageTag { position: absolute; left: 0; right: 0; top: 14%; text-align: center; pointer-events: none; z-index: 1; display: none; }
+  #stageTag span { display: inline-block; background: rgba(15,18,28,.78); color: #fff; font-weight: 800; font-size: 18px; padding: 6px 14px; border-radius: 999px; }
+  #stageTag.show { display: block; animation: stageTagFade 3.6s ease-out forwards; }
+  @keyframes stageTagFade { 0% { opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+  #settings h2 { font-size: 18px; margin: 0 0 4px; }
+  #settings h3 { font-size: 13.5px; margin: 12px 0 8px; color: #9fb8e8; border-bottom: 1px solid #333c52; padding-bottom: 4px; }
+  #settings h3:first-child { margin-top: 2px; }
+  .row { margin-bottom: 12px; }
+  #setRows .row:last-child { margin-bottom: 4px; }
+  .row label { display: block; font-size: 13px; opacity: .85; margin-bottom: 5px; font-weight: 700; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  /* 共通の .tc-btn を付けていない選択肢(DEBUG 画面・ステージの行)だけに効かせる(2026-12-17 第三弾) */
+  .opt:not(.tc-btn) { background: #2a3142; border: 2px solid transparent; color: #eef1f8; border-radius: 9px; padding: 8px 11px; min-height: 38px; font-size: 14px; cursor: pointer; }
+  .opt:not(.tc-btn):focus-visible { outline: 2px solid #7fb2ff; outline-offset: 1px; }
+  .opt:not(.tc-btn).on { border-color: #7fb2ff; background: #2f4066; }
+  .note { font-size: 12px; opacity: .72; margin-top: 4px; line-height: 1.45; }
+  /* 閉じる・タイトルへ戻るの色は共通の .tc-btn--back(2026-12-17 第三弾)。ここは幅と大きさだけ */
+  #closeSet { width: 100%; margin-top: 0; padding: 11px 14px; min-height: 44px; font-size: 15.5px; }
+  #setToTitle { width: 100%; margin-top: 0; padding: 10px 14px; min-height: 40px; font-size: 14px; }
+  @media (max-width: 359px) {
+    .setModal { padding: 10px 10px 10px; gap: 8px; }
+    .setTab { min-height: 38px; padding: 6px 6px; font-size: 13px; }
+    .opt { padding: 7px 9px; font-size: 13px; }
+    #closeSet { min-height: 40px; padding: 9px 12px; font-size: 15px; }
+  }
+  /* スマホ横: 左側タブ + 右側設定内容(タブ・閉じる常時表示、内容のみスクロール、各タブの文字サイズ統一) */
+  @media (orientation: landscape) and (max-height: 539px) and (min-width: 480px) {
+    .setModal { max-width: min(760px, 100%); padding: 8px 12px 8px; gap: 7px; }
+    .setHead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
+    #settings h2 { font-size: 16px; line-height: 1.3; margin: 0; }
+    #setNote { margin-top: 0; font-size: 11px; line-height: 1.35; }
+    .setMain { flex-direction: row; gap: 10px; }
+    .setTabs {
+      flex: 0 0 118px; flex-direction: column; align-items: stretch; justify-content: flex-start;
+      padding: 5px; gap: 5px; overflow-y: auto; touch-action: pan-y;
+    }
+    .setTab { flex: 0 0 auto; text-align: left; min-height: 40px; padding: 8px 10px; font-size: 13.5px; }
+    .setBody { padding: 2px 4px 6px; }
+    #settings .row label { font-size: 12.5px; line-height: 1.35; }
+    #settings .opt { font-size: 13px; line-height: 1.3; min-height: 38px; padding: 7px 10px; }
+    #settings .note { font-size: 11.5px; line-height: 1.4; }
+    .setFoot { flex-direction: row; gap: 8px; padding-top: 7px; }
+    #closeSet { flex: 1 1 0; min-height: 38px; padding: 8px 14px; font-size: 14.5px; }
+    #setToTitle { flex: 0 1 180px; min-height: 38px; padding: 8px 12px; font-size: 13.5px; }
+  }
+  @media (orientation: landscape) and (max-height: 299px) and (min-width: 480px) {
+    .setModal { padding: 6px 10px 6px; gap: 5px; }
+    #setNote { display: none; }
+    .setTab { min-height: 34px; padding: 5px 8px; font-size: 12.5px; }
+    .setFoot { padding-top: 5px; }
+    #closeSet, #setToTitle { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+  }
+
+  .mixRow { display: grid; grid-template-columns: 6em minmax(0,1fr) 4em 44px; align-items: center; min-height: 44px; gap: .5em; }
+  /* v0.38 2-1 個別ミュート(スピーカーのアイコン。押している=消音中) */
+  .mixMute { width: 44px; height: 40px; min-height: 0; padding: 0; font-size: 20px; line-height: 1; } /* 色・押している状態は共通の .tc-btn--toggle(第三弾) */
+  .mixRow input { width: 100%; min-height: 36px; }
+  .mixRow output { text-align: right; font-variant-numeric: tabular-nums; }
+  #setRows > .opt { margin: 3px; min-height: 44px; }
+  #setBody[aria-labelledby=setTab_tracks] #setRows > button { display: block; width: calc(100% - 6px); text-align: left; }
+  @media (max-width: 380px) { .setTab { font-size: 12px; padding-inline: 2px; } }
+
+/* オプション第一弾: B案の2カラム・パネルの並べ方。
+   2026-12-17 UIデザイン統一 第三弾:色・枠・発光は共通UI(css/01_ui_kit.css)へ。モーダル .tc-modal、タブ .tc-tab、選ぶボタン .tc-btn--toggle、
+   閉じる .tc-btn--back、スライダー .tc-slider。ここは並べ方・大きさと、設定の行(パネル)の面の色だけ。
+   --set-* はキーコンフィグ・サントラが参照する名前なので残し、中身を共通の色にした */
+#settings { --set-cyan:var(--tc-cyan); --set-pink:var(--tc-pink); --set-ink:var(--tc-text); --set-muted:#A9B6D3;
+  padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+  color:var(--set-ink); background:rgba(6, 10, 26, .9); }
+#settings .setModal { max-width:720px; height:min(820px,100%); margin:max(0px,calc((100dvh - 860px)/2)) auto 0; padding:24px; gap:20px; }
+#settings .setHead { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 14px; padding:0 2px; }
+#settings h2 { font-size:26px; line-height:1.35; margin:0; letter-spacing:.04em; color:var(--tc-text); }
+#settings #setNote { color:var(--set-muted); opacity:1; margin:0; line-height:1.6; font-size:12px; }
+#settings .setMain { gap:18px; }
+#settings .setTabs { padding:5px; gap:5px; border:1px solid var(--tc-line-muted); border-radius:var(--tc-radius-btn); background:rgba(10, 17, 40, .7); }
+#settings .setTab { min-height:44px; padding:9px 12px; font-size:15px; }
+#settings .setTab:not(.on) { border-color:transparent; background:transparent; }
+#settings .setTab:not(.on):hover { color:var(--tc-text); background:rgba(143, 160, 197, .1); }
+#settings .setBody { padding:2px 4px 4px; scrollbar-width:thin; scrollbar-color:#5A6A92 #101B3A; }
+#settings .row,#settings .mixPanel,#settings .mixActions { padding:16px; border:1px solid rgba(143, 160, 197, .24); border-radius:var(--tc-radius-btn); background:var(--tc-surface-2); }
+#settings .row { margin-bottom:14px; }
+#settings .row label { font-size:15px; line-height:1.45; color:var(--set-ink); opacity:1; margin-bottom:10px; }
+#settings .opts { gap:8px; }
+#settings .opt { min-height:40px; padding:8px 12px; font-size:14px; font-weight:700; letter-spacing:.02em; line-height:1.3; white-space:normal; }
+#settings .opt:not(.tc-btn) { border:1px solid var(--tc-line-muted); background:rgba(16, 27, 58, .9); border-radius:var(--tc-radius-btn); color:#C9D3EA; }
+#settings .opt:not(.tc-btn).on { border-color:rgba(0, 240, 255, .7); color:var(--tc-text); }
+#settings .optSel { border:1px solid var(--tc-line-muted); background:rgba(16, 27, 58, .9); border-radius:8px; color:var(--set-ink); min-height:40px; font-size:14px; }
+#settings .note { color:var(--set-muted); opacity:1; font-size:12px; line-height:1.65; margin-top:10px; }
+#settings h3 { margin:0 0 10px; padding:0; border:0; color:var(--set-ink); font-size:15px; }
+#settings .mixPanel { margin-bottom:14px; }
+#settings .mixRow { grid-template-columns:6em minmax(0,1fr) 3.8em 42px; gap:10px; min-height:52px; }
+#settings .mixRow label { font-size:14px; margin:0; white-space:nowrap; }
+#settings .mixRow output { font-size:14px; }
+/* スライダーの見た目は共通の .tc-slider。埋まる幅は、これまでの --level(JS が更新)から渡す */
+#settings input.tc-slider { --tc-fill:var(--level,0%); min-width:0; padding:0; border:0; }
+#settings .mixRow input.tc-slider { height:36px; min-height:36px; }
+#settings .mixMute { width:42px; height:40px; font-size:19px; }
+#settings .mixRow.muted input { opacity:.5; }
+#settings .mixActions { display:flex; flex-wrap:wrap; gap:10px; }
+#settings .mixActions .opt { flex:1 1 auto; }
+#settings .setFoot { padding-top:15px; border-color:var(--tc-line-muted); gap:10px; }
+#settings #closeSet { min-height:48px; padding:10px 16px; font-size:17px; }
+#settings .row[data-setting="move"] .opts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+#settings .row[data-setting="move"] .opt { padding:7px 6px; text-align:center; }
+@media (max-width:700px) {
+  #settings { padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+  #settings .setModal { padding:12px 10px; height:100%; max-height:none; margin:0 auto; border-radius:16px; gap:10px; }
+  #settings h2 { font-size:20px; }
+  #settings .setMain { gap:10px; }
+  #settings .setTab { font-size:13px; min-height:38px; padding:6px 6px; }
+  #settings .row,#settings .mixPanel,#settings .mixActions { padding:10px 11px; }
+  #settings .row,#settings .mixPanel { margin-bottom:9px; }
+  #settings .row label { font-size:13.5px; margin-bottom:6px; }
+  #settings .note { font-size:11.5px; line-height:1.45; margin-top:6px; }
+  #settings .opt { font-size:12.5px; min-height:38px; padding:6px 8px; }
+  #settings .mixPanel h3 { margin-bottom:6px; font-size:13.5px; }
+  #settings .mixRow { grid-template-columns:5.2em minmax(24px,1fr) 3.2em 40px; gap:6px; min-height:42px; }
+  #settings .mixRow label,#settings .mixRow output { font-size:12px; }
+  #settings .mixMute { width:40px; height:38px; min-height:38px; }
+  #settings .mixActions { gap:8px; }
+  #settings .mixActions .opt { flex:1 1 calc(50% - 4px); }
+  #settings .setFoot { padding-top:10px; gap:8px; }
+  #settings #closeSet { min-height:44px; padding:8px 14px; font-size:15.5px; }
+}
+@media (max-width:359px) {
+  #settings .row[data-setting="move"] .opts { grid-template-columns:minmax(0,1fr); }
+  #settings .mixActions .opt { flex:1 1 100%; }
+}
+/* スマホ横: 左カラムに縦タブ(上)＋閉じる(下)、右カラムにコンテンツ領域を下端まで拡大 */
+@media (orientation:landscape) and (max-height:539px) and (min-width:480px) {
+  #settings { padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)); }
+  #settings .setModal {
+    display:grid; grid-template-columns:116px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto;
+    column-gap:10px; row-gap:7px; max-width:min(880px,100%); height:100%; max-height:none; margin:0 auto; padding:10px 12px; border-radius:15px;
+  }
+  #settings .setHead { grid-column:1 / -1; grid-row:1; gap:2px 12px; }
+  #settings h2 { font-size:16px; line-height:1.25; }
+  #settings #setNote { font-size:11px; line-height:1.3; }
+  #settings .setMain { display:contents; }
+  #settings .setTabs { grid-column:1; grid-row:2; flex-direction:column; align-items:stretch; justify-content:flex-start; padding:4px; gap:4px; overflow-y:auto; }
+  #settings .setTab { flex:0 0 auto; text-align:left; font-size:12.5px; min-height:38px; padding:6px 8px; }
+  #settings .setBody { grid-column:2; grid-row:2 / 4; padding:0 2px 2px; min-height:0; }
+  #settings .setFoot { grid-column:1; grid-row:3; flex-direction:column; padding-top:0; border-top:0; gap:5px; }
+  #settings #closeSet { flex:0 0 auto; min-height:38px; font-size:14px; padding:6px 10px; }
+  #settings #setToTitle { flex:0 0 auto; min-height:34px; font-size:12px; padding:5px 8px; }
+  #settings .row,#settings .mixPanel,#settings .mixActions { padding:8px 10px; margin-bottom:7px; }
+  #settings .row label { font-size:12.5px; margin-bottom:4px; }
+  #settings .opt { font-size:12.5px; min-height:34px; padding:5px 9px; }
+  #settings .note { font-size:11px; line-height:1.35; margin-top:4px; }
+  #settings .row[data-setting="motion"],#settings .row[data-setting="place"] {
+    display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:4px 10px;
+  }
+  #settings .row[data-setting="motion"] label,#settings .row[data-setting="place"] label { margin:0; white-space:nowrap; }
+  #settings .row[data-setting="motion"] .note,#settings .row[data-setting="place"] .note { grid-column:1 / -1; margin-top:2px; }
+  #settings .mixPanel h3 { margin-bottom:4px; font-size:12.5px; }
+  #settings .mixRow { min-height:36px; gap:6px; }
+  #settings .mixRow input[type=range] { height:32px; min-height:32px; }
+  #settings .mixMute { width:38px; height:34px; min-height:34px; font-size:17px; }
+  #settings .mixActions { gap:8px; margin-bottom:0; }
+  #settings .mixActions .opt { flex:1 1 calc(50% - 4px); }
+}
+@media (max-height:299px) and (orientation:landscape) {
+  #settings .setModal { padding:6px 10px; row-gap:5px; }
+  #settings .setTab { min-height:32px; font-size:12px; }
+  #settings #setNote { display:none; }
+  #settings #closeSet { min-height:32px; font-size:13px; }
+}
+/* 2026-12-20 ボタン配置のプレビュー(js/ui/settings.js の btnLayoutPreview)。2 つを横に並べ、プレビューごと選ぶ。選択中は共通の選ぶボタンの枠(ネオン)に加えて右上にチェック。
+   ボタンの色・文字は試合のボタン(css/05_battle_hud.css の #fireBtn・#parryBtn・#skillBtn)に合わせた。位置は試合の A・B と同じ比率(ボタン 1 個 = --d、間隔 = --g) */
+#settings .row[data-setting="btnLayout"] .opts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#settings .opt.btnLayoutPick { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 8px 8px; min-height:0; white-space:normal; }
+.btnLayoutPick .blpStage { --d:38px; --g:6px; position:relative; display:block; width:calc(var(--d) * 2 + var(--g) + 16px); height:calc(var(--d) * 2 + var(--g) + 12px);
+  border-radius:10px; background:linear-gradient(160deg, rgba(10,17,40,.25), rgba(10,17,40,.85)); border:1px solid rgba(143,160,197,.22); pointer-events:none; }
+.btnLayoutPick .blpBtn { position:absolute; width:var(--d); height:var(--d); box-sizing:border-box; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-weight:800; font-size:10px; line-height:1.05; letter-spacing:0; }
+.btnLayoutPick .blpFire { background:radial-gradient(circle at 35% 25%,#ffe698,#ffc846 65%,#e79514); border:2px solid #ffdd78; color:#55380b; box-shadow:0 2px 0 #9c6515; }
+.btnLayoutPick .blpParry { background:#347da7; border:2px solid #6eb5d8; color:#fff; gap:1px; font-size:9px; }
+.btnLayoutPick .blpParry svg { width:12px; height:13px; }
+.btnLayoutPick .blpSkill { background:#ffd675; border:1px solid #b49b5d; color:#ffe5a5; box-shadow:0 2px 0 #0a1019; }
+.btnLayoutPick .blpSkill::before { content:''; position:absolute; inset:3px; border-radius:50%; background:radial-gradient(circle at 45% 35%,#34404c,#192430); }
+.btnLayoutPick .blpSkill b { position:relative; font-size:9px; }
+/* タイプA:花火の上にパリィ、花火の左に固有技 */
+.btnLayoutPick[data-val="A"] .blpFire { right:8px; bottom:6px; }
+.btnLayoutPick[data-val="A"] .blpParry { right:8px; bottom:calc(6px + var(--d) + var(--g)); }
+.btnLayoutPick[data-val="A"] .blpSkill { right:calc(8px + var(--d) + var(--g)); bottom:6px; }
+/* タイプB:左上に固有技・左下にパリィ、右の中ほどに花火 */
+.btnLayoutPick[data-val="B"] .blpSkill { right:calc(8px + var(--d) + var(--g)); bottom:calc(6px + var(--d) + var(--g)); }
+.btnLayoutPick[data-val="B"] .blpParry { right:calc(8px + var(--d) + var(--g)); bottom:6px; }
+.btnLayoutPick[data-val="B"] .blpFire { right:8px; bottom:calc(6px + (var(--d) + var(--g)) / 2); }
+.btnLayoutPick .blpName { font-size:14px; }
+.btnLayoutPick .blpCheck { position:absolute; top:5px; right:6px; width:20px; height:20px; border-radius:50%; display:none; place-items:center; font-size:13px; font-weight:900; line-height:1;
+  color:#0A1128; background:var(--tc-cyan); box-shadow:var(--tc-glow-cyan); }
+.btnLayoutPick[aria-pressed="true"] .blpCheck { display:grid; }
+.btnLayoutPick[aria-pressed="false"] .blpStage { opacity:.7; }
+/* 2026-12-20 UI追加調整:「操作」タブに移したので、見やすさを優先して大きくした(縦横とも同じ大きさ。旧:縦 38px・横の低い画面 34px)。
+   幅の狭い縦画面(〜359px)だけ、2 つが横に並ぶように少しだけ小さくする */
+.btnLayoutPick .blpStage { --d:50px; --g:8px; }
+.btnLayoutPick .blpBtn { font-size:12px; }
+.btnLayoutPick .blpParry { font-size:11px; } .btnLayoutPick .blpParry svg { width:16px; height:17px; }
+.btnLayoutPick .blpSkill b { font-size:11px; }
+.btnLayoutPick .blpName { font-size:15px; }
+@media (max-width:359px) { .btnLayoutPick .blpStage { --d:44px; --g:6px; } .btnLayoutPick .blpBtn { font-size:11px; } .btnLayoutPick .blpSkill b,.btnLayoutPick .blpParry { font-size:10px; } }

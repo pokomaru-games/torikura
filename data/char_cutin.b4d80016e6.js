@@ -1,0 +1,14 @@
+// tric crac キャラクターデータ:固有技カットインの表示調整(data/char_cutin.js)
+// キャラクター管理ツール(tools/char_editor/)で編集する。手で直してもよい(形式は docs/char_data_format.md)。
+// JSON_BEGIN と JSON_END の印の間は JSON(コメント・末尾のカンマは不可)。直したら python -B tools/char_data.py --check で確かめる。
+(window.TC_CHAR_DATA = window.TC_CHAR_DATA || {}).cutin = /*JSON_BEGIN*/
+{
+  "cherry": {"x": 0.696, "y": 0.382, "zoom": 1},
+  "lemon": {"x": 0.803, "y": 0.381, "zoom": 1},
+  "mushroom": {"x": 0.756, "y": 0.464, "zoom": 1.207},
+  "ant": {"x": 0.7, "y": 0.397, "zoom": 0.905},
+  "shiro": {"x": 0.826, "y": 0.471, "zoom": 1},
+  "ubiba": {"x": 0.719, "y": 0.275, "zoom": 0.819},
+  "mememe": {"x": 0.741, "y": 0.388, "zoom": 1}
+}
+/*JSON_END*/;

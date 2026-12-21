@@ -1,0 +1,360 @@
+/* tric crac css/60_setup.css — 対戦設定(v0.35 の <style> 1025〜1142 行目を機械的に切り出し。docs/architecture.md 参照) */
+  /* ===== v0.33 対戦設定画面(#setup) / v0.34 実表示可能領域・領域分離対応 ===== */
+  /* 2026-12-17 UIデザイン統一 第二弾:背景は競技会場を暗くして敷き(--arena-dim)、パネル(.tc-panel)・ボタン(.tc-btn)・
+     タブ(.tc-tab)・モーダル(.tc-modal)は共通UI。参加枠カードの枠・札は参加枠の識別色(.tc-slot-N → --tc-slot)、
+     キャラクターの推し色(--cc)は足元の輪・一覧の顔アイコンだけに使う(枠の色と混同しないように) */
+  #setup { overflow: hidden; --arena-dim: .8; }
+  #setup .festInner { max-width: min(1180px, 100%); padding: 8px 12px 10px; gap: 6px; height: 100%; max-height: 100%; overflow: hidden; }
+  .setupHead { flex: 0 0 auto; text-align: center; padding: 0; }
+  .setupHead .fTitle { font-size: clamp(19px, 3vw, 28px); }
+  /* 2026-12-15 キャラ選択を統合:本体は grid の名前付き領域で並べる(スマホ縦=上から モード/キャラ/難易度/ステージ。PC・スマホ横=キャラを上段、下段にモード・難易度・ステージ)。
+     キャラの段だけが伸び縮みし、ほかは中身の高さ。どうしても入らない極小画面だけ本体がスクロールする */
+  .setupBody {
+    flex: 1 1 0; min-height: 0; min-width: 0; width: 100%; display: grid; gap: 7px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(150px, 1fr) auto auto;
+    grid-template-areas: "mode" "cast" "diff" "stage";
+    overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 1px 1px 2px; box-sizing: border-box;
+  }
+  .setupModeCard { grid-area: mode; }
+  .setupCastCard { grid-area: cast; min-height: 0; }
+  .setupDiffCard { grid-area: diff; }
+  .setupStageWrap { grid-area: stage; }
+  #setup .fNav { flex: 0 0 auto; padding-top: 4px; }
+  .setupCard { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
+  .setupCard .fSecTitle { margin: 0; font-size: 12.5px; }
+  .setupModeVal { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 12px; border-radius: var(--tc-radius-btn); background: rgba(10, 17, 40, .7); border: 1px solid var(--tc-line-muted); }
+  .setupModeName { font-size: 16px; font-weight: 900; color: var(--tc-text); }
+  .setupModeSub { font-size: 12px; font-weight: 800; color: #C9D3EA; padding: 2px 10px; border-radius: 999px; background: rgba(143, 160, 197, .2); white-space: nowrap; }
+  .setupStageBox { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; box-sizing: border-box; }
+  .setupArrow {
+    flex: 0 0 38px; width: 38px; height: 46px; min-height: 0; padding: 0; border-radius: var(--tc-radius-btn);
+    color: var(--tc-cyan); font-size: 22px; font-weight: 900; display: grid; place-items: center;
+  }
+  .setupStageCard {
+    flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    border-radius: var(--tc-radius-btn); background: rgba(10, 17, 40, .72); border: var(--tc-line) solid var(--tc-line-muted);
+    color: var(--tc-text); font: inherit; text-align: left; cursor: pointer; box-sizing: border-box; overflow: hidden;
+  }
+  .setupStageCard:hover { border-color: rgba(0, 240, 255, .6); }
+  .setupStageCard:focus-visible { outline: 2px solid var(--tc-cyan); outline-offset: 2px; }
+  .setupStageCard canvas, .setupStageCard .stRnd {
+    flex: none; width: 58px; height: 58px; border-radius: 8px; background: #1a2038;
+    border: 1px solid rgba(255,255,255,.16);
+  }
+  .setupStageCard .stRnd { display: grid; place-items: center; font-size: 26px; font-weight: 900; color: var(--tc-gold); }
+  .setupStageInfo { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .setupStageNm { font-size: 15px; font-weight: 900; color: var(--tc-text); overflow-wrap: anywhere; line-height: 1.25; }
+  .setupStageMeta { font-size: 11.5px; font-weight: 700; color: var(--tc-text-muted); }
+  .setupStagePickLbl { font-size: 11.5px; font-weight: 800; color: #7FE9FF; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ===== 2026-12-15 参加キャラクターの全身カード4枚 ===== */
+  .setupCastHd { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .setupCastHint { font-size: .86em; font-weight: 800; color: var(--tc-text-muted); letter-spacing: 0; }
+  .setupCpuRnd { flex: none; font-size: 11.5px; font-weight: 900; padding: 5px 10px; min-height: 30px; }
+  .setupCast { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--slot-n, 4), minmax(0, 1fr)); gap: 6px; }
+  .castCard {
+    --cc: #7fb2ff; --sc: var(--tc-slot, var(--tc-line-muted));
+    position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 23px 3px 6px; border-radius: 14px; cursor: pointer; font: inherit; color: var(--tc-text); box-sizing: border-box; overflow: hidden;
+    border: 2px solid color-mix(in srgb, var(--sc) 85%, transparent);
+    background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--sc) 18%, transparent), transparent 72%), linear-gradient(180deg, color-mix(in srgb, var(--sc) 14%, #101B3A), #0D1530);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--sc) 30%, transparent), inset 0 1px 0 rgba(255,255,255,.08);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .castCard:hover { filter: brightness(1.08); border-color: var(--sc); }
+  .castCard:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .castCard:active { transform: scale(.985); }
+  .castCard.p1 { border-color: var(--sc); box-shadow: 0 0 14px color-mix(in srgb, var(--sc) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.1); }
+  .castCard.rnd { border-style: dashed; }
+  /* 参加枠ラベルは全身の入れ物の外(上の余白)に重ねる。ラベルの長さ・折り返しで全身の大きさが枠ごとに変わらないように */
+  .castWho {
+    position: absolute; top: 4px; left: 4px; z-index: 2; font-size: 10.5px; font-weight: 900; line-height: 1.2; padding: 1px 7px; border-radius: 999px; white-space: nowrap;
+    background: color-mix(in srgb, var(--sc) 32%, #101B3A); border: 1px solid var(--sc); color: #fff;
+    max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; box-sizing: border-box;
+  }
+  .castCard.p1 .castWho { background: var(--sc); text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  .castWho .nw { display: inline-block; white-space: nowrap; }
+  .castTeam { flex: none; align-self: flex-start; font-size: 9.5px; font-weight: 900; padding: 0 6px; border-radius: 999px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55); white-space: nowrap; }
+  /* 全身の入れ物:大きさから1単位 --u を決め、画像は --hh(画像の高さ×scale÷260)倍。最も高いキャラ(約1.05単位)・最も広いキャラ(約0.72単位)でも収まる */
+  .castVis { position: relative; flex: 1 1 0; min-height: 0; width: 100%; container-type: size; display: block; pointer-events: none; }
+  .castVis { --u: min(86cqh, 128cqw); }
+  .castRing {
+    position: absolute; left: 50%; bottom: 1cqh; width: calc(var(--u) * .56); height: calc(var(--u) * .11); transform: translateX(-50%);
+    border-radius: 50%; border: 2px solid color-mix(in srgb, var(--cc) 75%, #fff); box-sizing: border-box;
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--cc) 55%, transparent), transparent 72%);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--cc) 60%, transparent);
+  }
+  .castSpr {
+    position: absolute; left: 50%; bottom: calc(1cqh + var(--u) * .055); height: calc(var(--u) * var(--hh)); width: auto; max-width: none;
+    transform: translate(calc(var(--ax, .5) * -100%), calc((1 - var(--ay, 1)) * 100%));
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,.5)); user-select: none; -webkit-user-drag: none;
+  }
+  .castOrb {
+    position: absolute; left: 50%; bottom: calc(1cqh + var(--u) * .1); transform: translateX(-50%);
+    width: calc(var(--u) * .5); height: calc(var(--u) * .5); border-radius: 50%; display: grid; place-items: center;
+    background: var(--cc); border: 3px solid #fff; box-sizing: border-box; color: #fff; font-size: calc(var(--u) * .22); font-weight: 900;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--cc) 60%, transparent);
+  }
+  .castOrb.castRnd { background: rgba(40, 48, 92, .95); border: 3px dashed #c7d2ff; color: #ffe27a; font-size: calc(var(--u) * .3); text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  .castNm {
+    flex: none; width: 100%; font-size: 12px; font-weight: 900; line-height: 1.2; text-align: center; color: #fff;
+    overflow-wrap: anywhere; word-break: keep-all; line-break: strict; min-height: 2.4em; display: flex; align-items: center; justify-content: center;
+    text-shadow: 0 1px 3px rgba(0,0,0,.6);
+  }
+  /* スマホ縦:カードは幅から高さを決め(全身の入れ物=幅の約1.55倍)、余った高さは上下に分ける。狭いときは入れ物が縮む */
+  @media (max-width: 519px) {
+    .setupCastCard { justify-content: center; }
+    .setupCastHd { align-items: flex-start; }
+    .setupCastHd .fSecTitle { flex-direction: column; align-items: flex-start; gap: 0; white-space: nowrap; }
+    .setupCastHint { font-size: 10.5px; }
+    .setupCast { flex: 0 1 auto; container-type: inline-size; grid-template-rows: minmax(0, 1fr); }
+    .castVis { flex: 0 1 auto; height: calc((100cqw - 18px) / 4 * 1.55); min-height: 64px; }
+    .castNm { font-size: clamp(10.5px, 3.05vw, 12.5px); letter-spacing: -.02em; }
+    .castWho { font-size: clamp(9px, 2.6vw, 10.5px); padding: 1px 4px; letter-spacing: -.03em; white-space: normal; text-overflow: clip; text-align: center; line-height: 1.15; }
+    .cpTab.on { flex-grow: 1.9; }
+  }
+  @media (max-width: 359px) {
+    #setup .festInner { padding: 6px 7px 8px; gap: 5px; }
+    .setupCard { padding: 7px 8px; gap: 5px; }
+    .diffBtn { min-height: 36px; padding: 6px 2px; font-size: 11.5px; }
+    .setupStageCard canvas, .setupStageCard .stRnd { width: 44px; height: 44px; }
+    .setupArrow { flex: 0 0 30px; width: 30px; height: 40px; font-size: 18px; }
+    .setupStageNm { font-size: 13px; }
+    .castNm { font-size: 11px; }
+    .setupCastHint { display: block; }
+    .setupCast { gap: 4px; }
+  }
+  /* スマホ縦:低い画面では見出しと余白を詰める */
+  @media (max-width: 519px) and (max-height: 700px) {
+    .setupHead .fTitle { font-size: 19px; }
+    .setupModeVal { padding: 5px 10px; }
+    .setupModeName { font-size: 14px; }
+    .diffBtn { min-height: 36px; padding: 6px 2px; }
+    .setupStageCard { padding: 5px 8px; }
+    .setupStageCard canvas, .setupStageCard .stRnd { width: 44px; height: 44px; }
+    .setupStagePickLbl { display: none; }
+  }
+  /* スマホ横(横B案):上段にキャラ4枚、下段にモード・難易度・ステージを横並び */
+  @media (min-width: 520px) and (max-height: 539px) {
+    #setup .festInner { padding: 4px 10px 5px; gap: 4px; }
+    .setupHead .fTitle { font-size: 16px; }
+    .setupBody {
+      grid-template-columns: minmax(0, 30fr) minmax(0, 33fr) minmax(0, 37fr); grid-template-rows: minmax(0, 1fr) auto; gap: 5px;
+      grid-template-areas: "cast cast cast" "mode diff stage"; overflow: hidden; padding: 0;
+    }
+    .setupCard { padding: 5px 8px; gap: 4px; border-radius: 12px; }
+    .setupCard .fSecTitle { font-size: 11px; }
+    .setupModeVal { padding: 3px 8px; gap: 4px; }
+    .setupModeName { font-size: 12.5px; }
+    .setupModeSub { font-size: 10px; padding: 1px 6px; }
+    .diffOpts { gap: 4px; }
+    .diffBtn { min-height: 32px; padding: 4px 2px; font-size: clamp(10px, 1.45vw, 12px); letter-spacing: 0; }
+    .setupStageBox { gap: 4px; }
+    .setupStageCard { padding: 3px 6px; gap: 6px; }
+    .setupStageCard canvas, .setupStageCard .stRnd { width: 32px; height: 32px; }
+    .setupStageCard .stRnd { font-size: 18px; }
+    .setupArrow { flex: 0 0 28px; width: 28px; height: 34px; font-size: 16px; }
+    .setupStageNm { font-size: 12px; }
+    .setupStageMeta { font-size: 10px; }
+    .setupStagePickLbl { display: none; }
+    .setupCpuRnd { min-height: 26px; padding: 3px 9px; font-size: 10.5px; }
+    .castCard { flex-direction: column; padding: 22px 4px 3px; border-radius: 12px; }
+    .castNm { font-size: 12.5px; min-height: 0; }
+    #setup .fNav { padding-top: 2px; }
+    #setup .fNavBtn { min-height: 38px; padding: 6px 16px; font-size: 14.5px; }
+  }
+  /* PC:上段にキャラ4枚(大きく)、下段にモード・難易度・ステージ */
+  @media (min-width: 900px) and (min-height: 540px) {
+    #setup .festInner { padding: 14px 24px 18px; gap: 12px; }
+    .setupBody {
+      grid-template-columns: minmax(0, 30fr) minmax(0, 33fr) minmax(0, 37fr); grid-template-rows: minmax(0, 1fr) auto; gap: 14px;
+      grid-template-areas: "cast cast cast" "mode diff stage"; overflow: hidden; padding: 0; max-height: 760px;
+    }
+    .setupCard { padding: 12px 16px; gap: 10px; }
+    .setupCard .fSecTitle { font-size: 13.5px; }
+    .setupModeName { font-size: 18px; }
+    .diffBtn { min-height: 44px; font-size: 14px; }
+    .setupStageCard { padding: 6px 12px; gap: 12px; }
+    .setupStageCard canvas, .setupStageCard .stRnd { width: 52px; height: 52px; }
+    .setupStageNm { font-size: 16px; }
+    .setupCast { gap: 16px; padding: 4px 6px 2px; }
+    .castCard { padding: 34px 8px 10px; border-radius: 18px; gap: 4px; }
+    .castWho { font-size: 12.5px; padding: 2px 10px; top: 8px; left: 50%; transform: translateX(-50%); }
+    .castTeam { align-self: center; font-size: 11px; }
+    .castNm { font-size: 17px; min-height: 1.3em; }
+    .setupCpuRnd { font-size: 12.5px; padding: 6px 14px; }
+  }
+
+  /* ===== 2026-12-15 キャラクター選択ポップアップ(#castPick) ===== */
+  #castPick {
+    position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+    background: rgba(5, 8, 22, .8);
+    padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);
+    box-sizing: border-box; overscroll-behavior: contain; touch-action: none;
+  }
+  #castPick[hidden] { display: none; }
+  .cpModal {
+    position: relative; width: min(560px, 100%); height: min(100%, 860px); display: flex; flex-direction: column; min-height: 0;
+    padding: 0; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.6);
+    touch-action: manipulation;
+  }
+  .cpHead { flex: none; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title close" "tabs tabs"; align-items: center; gap: 8px 10px; padding: 10px 12px 8px; border-bottom: 1px solid var(--tc-line-muted); }
+  .cpTitle { grid-area: title; margin: 0; font-size: 18px; font-weight: 900; letter-spacing: .06em; color: var(--tc-text); text-align: center; padding-left: 40px; }
+  .cpClose { grid-area: close; width: 38px; height: 38px; min-height: 0; padding: 0; font-size: 22px; font-weight: 900; line-height: 1; display: grid; place-items: center; }
+  .cpTabs { grid-area: tabs; display: flex; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+  /* 参加枠タブ:下の帯が参加枠の識別色。選択中は共通の .tc-tab(aria-selected)のピンク */
+  .cpTab {
+    flex: 1 1 0; min-width: 0; min-height: 36px; padding: 4px 4px; font-size: 13px; font-weight: 900; white-space: nowrap;
+    box-shadow: inset 0 -3px 0 var(--tc-slot, transparent);
+  }
+  .cpTab .cpTabNow { font-size: .82em; }
+  .cpTab[aria-selected="true"] { box-shadow: inset 0 -3px 0 var(--tc-slot, transparent), var(--tc-glow-pink); }
+  .cpBody { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; }
+  .cpDetail {
+    --cc: #7fb2ff;
+    flex: none; display: flex; gap: 10px; padding: 8px 10px; border-radius: 14px; min-width: 0;
+    background: radial-gradient(ellipse at 22% 60%, color-mix(in srgb, var(--cc) 22%, transparent), transparent 62%), rgba(10, 17, 40, .75);
+    border: var(--tc-line) solid var(--tc-line-muted);
+  }
+  .cpHero { flex: 0 0 38%; min-height: 150px; align-self: stretch; display: flex; }
+  .cpHero .castVis { height: 100%; }
+  .cpInfo { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+  .cpNameRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .cpName { font-size: 18px; font-weight: 900; color: var(--tc-text); line-height: 1.25; overflow-wrap: anywhere; }
+  .cpSlotPill, .cpTeamPill { font-size: 11px; font-weight: 900; padding: 1px 8px; border-radius: 999px; white-space: nowrap; color: #fff; }
+  .cpSlotPill { background: color-mix(in srgb, var(--tc-slot, #3D4B73) 32%, #101B3A); border: 1px solid var(--tc-slot, var(--tc-line-muted)); }
+  .cpTeamPill { text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  .cpSec { display: flex; flex-direction: column; gap: 1px; }
+  .cpSecHd { font-size: 11px; font-weight: 800; color: var(--tc-text-muted); letter-spacing: .06em; }
+  .cpSecNm { font-size: 14px; font-weight: 900; color: var(--tc-gold); }
+  .cpSecTx { font-size: 12px; font-weight: 700; color: #E6ECFA; line-height: 1.5; }
+  .cpRoster { flex: 1 1 0; min-height: 130px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; background: rgba(10, 17, 40, .6); border: 1px solid var(--tc-line-muted); }
+  .cpRosterHd { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .cpRosterTtl { font-size: 13.5px; font-weight: 900; color: var(--tc-text); }
+  .cpRosterNote { font-size: 11px; font-weight: 700; color: var(--tc-text-muted); }
+  /* 一覧だけが独立してスクロールする(タブ・決定・キャンセルは動かない)。列数は幅に合わせて自動 */
+  .cpScroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 9px 4px 4px; }
+  .cpGrid { --tile: 70px; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); gap: 8px; }
+  .cpTile {
+    --cc: #7fb2ff;
+    position: relative; aspect-ratio: 1 / 1; min-width: 0; padding: 0; border-radius: 12px; cursor: pointer; font: inherit; color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box;
+    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--cc) 26%, transparent), transparent 70%), var(--tc-surface-2);
+    border: 2px solid color-mix(in srgb, var(--cc) 70%, rgba(154,174,255,.35));
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cpTile:hover { filter: brightness(1.12); }
+  .cpTile:focus-visible { outline: 2px solid var(--tc-cyan); outline-offset: 2px; }
+  .cpTile:active { transform: scale(.96); }
+  .cpTile.used { opacity: .82; }
+  /* 選ばれているキャラ:白の太枠＋白い光(参加枠の識別色・推し色のどちらとも重ならない色) */
+  .cpTile.on { border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(10, 17, 40, .9), 0 0 14px rgba(255, 255, 255, .55); opacity: 1; z-index: 1; }
+  .cpFace {
+    position: relative; width: 64%; aspect-ratio: 1 / 1; border-radius: 50%; overflow: hidden; background: var(--cc);
+    border: 2px solid #fff; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  }
+  .cpFace .mk { font-size: 18px; }
+  .cpFace.hasFace .mk { display: none; }
+  .cpFace.cpQ { background: rgba(40, 48, 92, .95); border: 2px dashed #c7d2ff; color: #ffe27a; font-size: 24px; font-weight: 900; }
+  .cpRndLbl { font-size: 10.5px; font-weight: 900; color: #dbe6ff; line-height: 1; }
+  .cpTile.rnd .cpFace { width: 52%; }
+  .cpBar { position: absolute; left: 22%; right: 22%; bottom: 5px; height: 3px; border-radius: 999px; background: var(--cc); }
+  .cpTile.rnd .cpBar { display: none; }
+  .cpOwners { position: absolute; top: -8px; left: -3px; right: -3px; display: flex; flex-wrap: wrap; gap: 2px; z-index: 2; pointer-events: none; }
+  .cpOwner {
+    font-size: 9.5px; font-weight: 900; line-height: 1.35; padding: 0 4px; border-radius: 6px; white-space: nowrap;
+    background: var(--tc-slot, #3a4475); border: 1px solid rgba(255,255,255,.7); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  }
+  .cpOwner.cur { border: 1.5px solid #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .6); }
+  .cpFoot { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px 10px; border-top: 1px solid var(--tc-line-muted); }
+  .cpFootNote { display: none; }
+  .cpFoot .fNavBtn { flex: 1 1 0; min-height: 44px; max-width: 240px; }
+  /* スマホ縦の低い画面 */
+  @media (max-width: 519px) and (max-height: 700px) {
+    .cpHead { padding: 7px 10px 6px; gap: 6px 8px; }
+    .cpTitle { font-size: 16px; }
+    .cpClose { width: 34px; height: 34px; }
+    .cpTab { min-height: 32px; font-size: 12px; }
+    .cpHero { min-height: 120px; }
+    .cpName { font-size: 16px; }
+    .cpSecTx { font-size: 11.5px; line-height: 1.4; }
+    .cpGrid { --tile: 62px; gap: 7px; }
+    .cpFoot { padding: 6px 10px 8px; }
+    .cpFoot .fNavBtn { min-height: 40px; }
+  }
+  @media (max-width: 359px) {
+    .cpTab .cpTabNow { display: none; }
+    .cpGrid { --tile: 56px; }
+  }
+  /* スマホ横:タイトルとタブを同じ行、左に詳細(画像|説明)、右に一覧 */
+  @media (min-width: 520px) and (max-height: 539px) {
+    #castPick { padding: calc(env(safe-area-inset-top) + 5px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 5px) calc(env(safe-area-inset-left) + 8px); }
+    .cpModal { width: min(980px, 100%); height: 100%; border-radius: 14px; }
+    .cpHead { grid-template-columns: auto 1fr auto; grid-template-areas: "title tabs close"; padding: 5px 10px; gap: 10px; }
+    .cpTitle { font-size: 15px; text-align: left; padding-left: 0; white-space: nowrap; }
+    .cpTabs { justify-content: flex-end; }
+    .cpTab { flex: 0 1 auto; min-height: 30px; padding: 2px 10px; font-size: 12px; }
+    .cpClose { width: 32px; height: 32px; font-size: 18px; }
+    .cpBody { flex-direction: row; gap: 8px; padding: 6px 10px; }
+    .cpDetail { flex: 0 0 46%; min-height: 0; align-self: stretch; padding: 6px 8px; }
+    .cpHero { flex: 0 0 40%; min-height: 0; }
+    .cpRoster { min-height: 0; }
+    .cpName { font-size: 16px; }
+    .cpSecTx { font-size: 11px; line-height: 1.4; }
+    .cpSecNm { font-size: 13px; }
+    .cpRoster { padding: 6px; gap: 4px; }
+    .cpRosterTtl { font-size: 12.5px; }
+    .cpRosterNote { font-size: 10px; }
+    .cpGrid { --tile: 58px; gap: 7px; }
+    .cpFoot { justify-content: flex-end; padding: 5px 10px 6px; }
+    .cpFoot .fNavBtn { flex: 0 1 180px; min-height: 36px; padding: 5px 14px; font-size: 14.5px; }
+  }
+  /* PC:左に詳細(画像の下に説明)、右に一覧 */
+  @media (min-width: 900px) and (min-height: 540px) {
+    .cpModal { width: min(1080px, 94vw); height: min(720px, 100%); border-radius: 20px; }
+    .cpHead { grid-template-columns: auto 1fr auto; grid-template-areas: "title tabs close"; padding: 14px 18px 12px; gap: 14px; }
+    .cpTitle { font-size: 20px; text-align: left; padding-left: 0; }
+    .cpTabs { justify-content: flex-end; gap: 8px; }
+    .cpTab { flex: 0 1 auto; padding: 4px 14px; min-height: 36px; font-size: 13.5px; }
+    .cpBody { flex-direction: row; gap: 16px; padding: 14px 18px; }
+    .cpDetail { flex: 0 0 40%; flex-direction: column; align-self: stretch; padding: 14px 18px; gap: 10px; }
+    .cpHero { flex: 1 1 0; min-height: 160px; }
+    .cpInfo { flex: 0 1 auto; max-height: 46%; border-top: 1px solid var(--tc-line-muted); padding-top: 10px; }
+    .cpNameRow { justify-content: center; }
+    .cpName { font-size: 22px; }
+    .cpSecNm { font-size: 15px; }
+    .cpSecTx { font-size: 13px; }
+    .cpRoster { padding: 12px; gap: 8px; }
+    .cpRosterTtl { font-size: 15px; }
+    .cpRosterNote { font-size: 12px; }
+    .cpGrid { --tile: 64px; gap: 10px; }
+    .cpFoot { padding: 12px 18px 16px; gap: 16px; }
+    .cpFootNote { display: block; flex: 1 1 auto; font-size: 12px; font-weight: 700; color: var(--tc-text-muted); }
+    .cpFoot .fNavBtn { flex: 0 1 200px; }
+  }
+
+/* 2026-12-17 軽微UI一括改修③ キャラクター詳細のレイアウト安定化。
+   以前は名前と参加枠ラベルが同じ行で、名前の長さによってラベルが横に動いたり次の行へ折り返したりし、
+   詳細欄の高さ(スマホ縦)・全身画像の大きさ(PC のおまかせ)・一覧の位置が変わっていた。
+   ラベルを名前の上の行に分け、名前は 2 行分(PC は 1 行分)の高さを確保、詳細欄(スマホ縦)と説明欄(PC)の高さを固定した。
+   名前は省略しない(長い名前は 2 行目へ折り返す。ベルモット・ベルーナ程度は各画面で 1 行に入る) */
+.cpNameRow { flex: none; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 3px; }
+.cpPills { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-height: 17px; }
+.cpName { display: block; min-height: 2.5em; }
+.cpDetail { box-sizing: border-box; height: 186px; }
+.cpInfo { min-height: 0; }
+@media (max-width: 519px) and (max-height: 700px) { .cpDetail { height: 156px; } }
+@media (min-width: 520px) and (max-height: 539px) { .cpDetail { height: auto; } }
+@media (min-width: 900px) and (min-height: 540px) {
+  .cpDetail { height: auto; }
+  .cpNameRow { align-items: center; }
+  .cpName { min-height: 1.25em; text-align: center; }
+  .cpInfo { flex: 0 0 46%; max-height: 46%; }
+}
+/* 2026-12-19 CPU-4 「CPU難易度」の見出しの右の思考の切替ボタン(#setupCpuBrain)。見出しの文字の高さに収め、カードの高さ(=キャラの段の大きさ)を変えない */
+.setupDiffCard .setupCastHd { align-items: center; }
+.setupDiffCard .fSecTitle { flex: 0 0 auto; white-space: nowrap; }
+.setupDiffCard .setupCpuRnd { min-height: 0; padding: 0 8px; font-size: 10.5px; line-height: 1.35; white-space: nowrap; }
