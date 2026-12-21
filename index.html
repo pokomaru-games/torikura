@@ -331,20 +331,20 @@
   });
 })();
 </script>
-<link id="baseStyle" rel="stylesheet" href="css/00_base_battle.fe249568a9.css">
+<link id="baseStyle" rel="stylesheet" href="css/00_base_battle.5aa85c92d4.css">
 <!-- 2026-12-17 UIデザイン統一 第一弾:共通UI規格(色・寸法の変数と tc- の部品) -->
-<link rel="stylesheet" href="css/01_ui_kit.45fee8392c.css">
-<link rel="stylesheet" href="css/10_title.6b13ba6793.css">
+<link rel="stylesheet" href="css/01_ui_kit.29fc231ee9.css">
+<link rel="stylesheet" href="css/10_title.7995bbd9f2.css">
 <link rel="stylesheet" href="css/20_menu_common.2f0141ccf0.css">
 <link rel="stylesheet" href="css/30_mode.bd1d45a7fd.css">
-<link rel="stylesheet" href="css/40_howto.e9351e0b2d.css">
+<link rel="stylesheet" href="css/40_howto.3b009f4dd3.css">
 <link rel="stylesheet" href="css/50_select.ff7d08f9ff.css">
-<link rel="stylesheet" href="css/60_setup.77c08f1e28.css">
+<link rel="stylesheet" href="css/60_setup.83bf70cdbd.css">
 <link rel="stylesheet" href="css/70_settings_stage.d13636d9f6.css">
 <link rel="stylesheet" href="css/71_soundtrack.e2ec71f6ef.css">
 <link rel="stylesheet" href="css/72_keyconfig.a2e396755a.css">
 <link rel="stylesheet" href="css/80_misc.03a09d02fc.css">
-<link rel="stylesheet" href="css/05_battle_hud.77533edc46.css">
+<link rel="stylesheet" href="css/05_battle_hud.72fb242424.css">
 </head>
 <body>
 <!-- 2026-12-20 Ver.0.2.0 ローディング画面(起動・対戦前で共通。文言は html の tc-boot・tc-loading で切り替え。CSS は上の bootCss) -->
@@ -362,6 +362,77 @@
 <p>なお、会場の修繕費については<br>一切聞かされていない。</p>
 <p>こうして、史上最大級の無茶ぶり企画――<br><span class="opTitle">『TricCrac ～とりくら～』</span>が幕を開けるのであった。</p>
 </div></div></div><div class="opLoad" aria-live="polite">NOW LOADING...</div><button id="opSkip" type="button" aria-label="オープニングを飛ばす">SKIP ▶▶</button></div>
+<!-- 2026-12-22 共通UIアイコン14種（白・シアン基調、viewBox 24x24・線幅1.9統一） -->
+<svg id="tcIconSprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="tc-ic-megaphone" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 11v2a2 2 0 0 0 2 2h2.5L17 19V5L8.5 9H6a2 2 0 0 0-2 2Z" fill="rgba(0,240,255,.16)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M7.5 15l1.3 4.2a1.2 1.2 0 0 0 2.3-.7L10 15" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M20 9.5a3.5 3.5 0 0 1 0 5M21.5 7.2a6.5 6.5 0 0 1 0 9.6" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="tc-ic-controller" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.8 8h10.4a3.8 3.8 0 0 1 3.7 3.1l.8 4.6a2.6 2.6 0 0 1-4.3 2.3L15.2 16H8.8l-2.2 2a2.6 2.6 0 0 1-4.3-2.3l.8-4.6A3.8 3.8 0 0 1 6.8 8Z" fill="rgba(0,240,255,.14)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M8.5 10.5v3M7 12h3" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+    <circle cx="15.5" cy="11.2" r="1" fill="var(--tc-ic-accent,#00F0FF)"/>
+    <circle cx="17.5" cy="13.1" r="1" fill="var(--tc-ic-fg,#fff)"/>
+  </symbol>
+  <symbol id="tc-ic-firework" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M5.6 5.6l3.2 3.2M15.2 15.2l3.2 3.2M18.4 5.6l-3.2 3.2M8.8 15.2l-3.2 3.2" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+    <circle cx="12" cy="12" r="2.2" fill="var(--tc-ic-fg,#fff)"/>
+  </symbol>
+  <symbol id="tc-ic-chain" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.2 13.8a3.8 3.8 0 0 1 0-5.4l2.7-2.7a3.8 3.8 0 0 1 5.4 5.4l-1.5 1.5" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+    <path d="M13.8 10.2a3.8 3.8 0 0 1 0 5.4l-2.7 2.7a3.8 3.8 0 0 1-5.4-5.4l1.5-1.5" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="tc-ic-versus" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19.5 4.5 14 10l-7.5 7.5M19.5 4.5l-3.5.5M19.5 4.5l-.5 3.5M5 14l5 5M4.5 19.5l2-2" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M4.5 4.5 10 10l7.5 7.5M4.5 4.5l3.5.5M4.5 4.5l.5 3.5M19 14l-5 5M19.5 19.5l-2-2" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="tc-ic-star" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.2 1 5.9L12 16.7 6.8 19.5l1-5.9-4.3-4.2 5.9-.8Z" fill="rgba(0,240,255,.18)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M12 7.5l1.1 2.3 2.5.4-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.4Z" fill="var(--tc-ic-accent,#00F0FF)"/>
+  </symbol>
+  <symbol id="tc-ic-gift" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="8.5" width="17" height="3.5" rx="1" fill="rgba(0,240,255,.16)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M12 8.5v12M12 8.5H8.6a2.1 2.1 0 1 1 0-4.2C10.8 4.3 12 8.5 12 8.5Zm0 0h3.4a2.1 2.1 0 1 0 0-4.2C13.2 4.3 12 8.5 12 8.5Z" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="tc-ic-map" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 6.2 9 4l6 2.2L20.5 4v13.8L15 20l-6-2.2L3.5 20Z" fill="rgba(0,240,255,.14)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M9 4v13.8M15 6.2V20" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="tc-ic-shield" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3 20 6.4v5.8c0 4.6-3.3 7.8-8 9.3-4.7-1.5-8-4.7-8-9.3V6.4Z" fill="rgba(0,240,255,.16)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M12 6.8v11c2.9-1.2 4.8-3.4 4.8-5.9V8.6Z" fill="var(--tc-ic-accent,#00F0FF)" opacity=".55"/>
+  </symbol>
+  <symbol id="tc-ic-book" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 6.5c-2.2-1.5-5.3-1.8-8-1v12.5c2.7-.8 5.8-.5 8 1 2.2-1.5 5.3-1.8 8-1V5.5c-2.7-.8-5.8-.5-8 1Z" fill="rgba(0,240,255,.14)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M12 6.5V19" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="tc-ic-gear" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <circle cx="12" cy="12" r="5.6" fill="rgba(0,240,255,.14)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <circle cx="12" cy="12" r="2.2" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="tc-ic-mail" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="rgba(0,240,255,.14)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M4.5 7 12 12.8 19.5 7" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="tc-ic-speaker-on" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="rgba(0,240,255,.16)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M16 9.2a4 4 0 0 1 0 5.6M18.8 6.8a7.5 7.5 0 0 1 0 10.4" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="tc-ic-speaker-off" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="rgba(143,160,197,.18)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
+    <path d="M16 9.5l5 5M21 9.5l-5 5" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="tc-ic-heart-on" viewBox="0 0 24 22">
+    <path d="M12 20.2C12 20.2 2.2 14.0 2.2 7.6C2.2 4.1 5.0 1.8 8.2 1.8C10.1 1.8 11.4 2.8 12 4.1C12.6 2.8 13.9 1.8 15.8 1.8C19.0 1.8 21.8 4.1 21.8 7.6C21.8 14.0 12 20.2 12 20.2Z" fill="#ff5c93" stroke="#172031" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="tc-ic-heart-off" viewBox="0 0 24 22">
+    <path d="M12 20.2C12 20.2 2.2 14.0 2.2 7.6C2.2 4.1 5.0 1.8 8.2 1.8C10.1 1.8 11.4 2.8 12 4.1C12.6 2.8 13.9 1.8 15.8 1.8C19.0 1.8 21.8 4.1 21.8 7.6C21.8 14.0 12 20.2 12 20.2Z" fill="#231a2c" stroke="#ff5c93" stroke-width="2.4" stroke-linejoin="round"/>
+  </symbol>
+</svg>
 <div id="app">
   <aside id="battleLeft">
     <div id="timerPanel" aria-label="残り時間"><div id="clockDial"><span>残り時間</span><strong id="pcClockText">01:30</strong></div></div>
@@ -401,7 +472,7 @@
     <div id="boardLocation"></div>
   </div>
   </div>
-  <div id="pad"><div id="stickGuide" aria-hidden="true"><span></span></div><div id="fwCount"></div><div id="skillBtn" class="off" role="button" aria-label="固有技（Vキー）" title="固有技（Vキー）"><b>技</b><span class="sg"></span></div><div id="parryBtn" class="off" role="button" aria-label="パリィ（Fキー）" title="パリィ（Fキー）"><span>パリィ</span><svg class="shieldIcon" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 2 22 6v7c0 5-4 9-10 12C6 22 2 18 2 13V6Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6v14c4-2 6-5 6-8V9Z" fill="currentColor" opacity=".45"/></svg></div><div id="fireBtn">花火</div></div>
+  <div id="pad"><div id="stickGuide" aria-hidden="true"><span></span></div><div id="fwCount"></div><div id="skillBtn" class="off" role="button" aria-label="固有技（Vキー）" title="固有技（Vキー）"><svg class="tc-ic skillIcon" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-star"/></svg><b>技</b><span class="sg"></span></div><div id="parryBtn" class="off" role="button" aria-label="パリィ（Fキー）" title="パリィ（Fキー）"><span>パリィ</span><svg class="tc-ic shieldIcon" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-shield"/></svg></div><div id="fireBtn">花火</div></div>
 </div>
 <div id="pauseMenu" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
   <div class="pausePanel"><div class="pauseEyebrow">バトルメニュー</div><h2 id="pauseTitle">一時停止</h2><p>対戦の進行を停止しています</p>
@@ -420,14 +491,14 @@
   <div class="titleMenu">
     <div class="tPlayWrap"><span class="tPlayHalo" aria-hidden="true"></span><button class="tc-btn tc-btn--primary tMenuBtn" id="tPlay">あそぶ</button></div>
     <button class="tc-btn tc-btn--neon tMenuBtn" id="tPractice">練習場</button>
-    <button class="tc-btn tc-btn--neon tMenuBtn" id="tHow"><span class="tc-btn__icon" aria-hidden="true">📖</span>あそびかた</button>
-    <button class="tc-btn tc-btn--neon tMenuBtn" id="tSet"><span class="tc-btn__icon" aria-hidden="true">⚙</span>オプション</button>
+    <button class="tc-btn tc-btn--neon tMenuBtn" id="tHow"><span class="tc-btn__icon" aria-hidden="true"><svg class="tc-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-book"/></svg></span>あそびかた</button>
+    <button class="tc-btn tc-btn--neon tMenuBtn" id="tSet"><span class="tc-btn__icon" aria-hidden="true"><svg class="tc-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-gear"/></svg></span>オプション</button>
     <!-- 2026-12-21 アンケート(Google フォーム)を別のタブで開く。URL は js/ui/title_news.js の SURVEY_URL -->
-    <button type="button" class="tc-btn tc-btn--neon tMenuBtn tSurvey" id="tSurvey" aria-label="ご意見・ご感想(アンケートを別のタブで開きます)"><span class="tc-btn__icon" aria-hidden="true">✉</span>ご意見・ご感想<span class="tExt" aria-hidden="true">↗</span></button>
+    <button type="button" class="tc-btn tc-btn--neon tMenuBtn tSurvey" id="tSurvey" aria-label="ご意見・ご感想(アンケートを別のタブで開きます)"><span class="tc-btn__icon" aria-hidden="true"><svg class="tc-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-mail"/></svg></span>ご意見・ご感想<span class="tExt" aria-hidden="true">↗</span></button>
   </div>
   <!-- v0.38 音の切り替えは SOUND ON/OFF の1つ(オプションの一括ミュートと同じ値)。フッターから更新履歴・クレジット・本作品についてへ -->
   <div class="titleAudio" id="tAudioBar" role="group" aria-label="サウンド">
-    <button type="button" class="tc-btn tc-btn--sm tAudioBtn tSoundBtn" id="tSound"><span class="taIcon" aria-hidden="true">🔊</span><span class="taLbl">SOUND</span><span class="taVal tc-pill">ON</span></button>
+    <button type="button" class="tc-btn tc-btn--sm tAudioBtn tSoundBtn" id="tSound"><span class="taIcon" aria-hidden="true"><svg class="tc-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-speaker-on"/></svg></span><span class="taLbl">SOUND</span><span class="taVal tc-pill">ON</span></button>
   </div>
   <div class="titleFoot"><span id="tVer"></span><span class="sep">|</span><button class="tc-link" id="tNews">更新履歴</button><span class="sep">|</span><button class="tc-link" id="tCredit">クレジット</button><span class="sep">|</span><button class="tc-link" id="tAbout">本作品について</button></div>
 </div><button id="tDebug" title="人間試遊用のデバッグ対戦(開発用)">DEBUG</button></div>
@@ -675,24 +746,24 @@
 <script src="data/char_cutin.b4d80016e6.js" data-part="data/char_cutin"></script>
 <script src="data/char_chat.dffd78fa22.js" data-part="data/char_chat"></script>
 <script src="js/render/char_tune.09f5d10e19.js" data-part="render/char_tune"></script>
-<script src="js/render/board.cb02116715.js" data-part="render/board"></script>
-<script src="js/render/stage_assets.8cc45ecc9a.js" data-part="render/stage_assets"></script>
+<script src="js/render/board.562557edee.js" data-part="render/board"></script>
+<script src="js/render/stage_assets.33c81d7f2a.js" data-part="render/stage_assets"></script>
 <script src="js/render/countdown_fx.5ccb8111f9.js" data-part="render/countdown_fx"></script>
-<script src="js/render/item_fx.7188e3619d.js" data-part="render/item_fx"></script>
-<script src="js/game/flow.a47d9bc1cd.js" data-part="game/flow"></script>
-<script src="js/game/stage_intro.6e95ac41af.js" data-part="game/stage_intro"></script>
+<script src="js/render/item_fx.b49297465d.js" data-part="render/item_fx"></script>
+<script src="js/game/flow.ea93d97ce0.js" data-part="game/flow"></script>
+<script src="js/game/stage_intro.70a4e30863.js" data-part="game/stage_intro"></script>
 <script src="js/input_bindings.f15ca13b64.js" data-part="input_bindings"></script>
-<script src="js/ui/result.b026a7ff87.js" data-part="ui/result"></script>
-<script src="js/ui/hud_layout.9be3e859a1.js" data-part="ui/hud_layout"></script>
+<script src="js/ui/result.fd60d8f233.js" data-part="ui/result"></script>
+<script src="js/ui/hud_layout.5c1c4eefa1.js" data-part="ui/hud_layout"></script>
 <script src="js/ui/stream_chat.b3e18e2dcc.js" data-part="ui/stream_chat"></script>
 <script src="js/ui/screens.aef8870b44.js" data-part="ui/screens"></script>
-<script src="js/ui/match_setup.f83d87440a.js" data-part="ui/match_setup"></script>
-<script src="js/ui/howto.e4a238caf4.js" data-part="ui/howto"></script>
-<script src="js/ui/title_news.9be8876e7f.js" data-part="ui/title_news"></script>
+<script src="js/ui/match_setup.cdb4f59bb1.js" data-part="ui/match_setup"></script>
+<script src="js/ui/howto.b132684861.js" data-part="ui/howto"></script>
+<script src="js/ui/title_news.702749d99d.js" data-part="ui/title_news"></script>
 <script src="js/ui/title_fx.facda5052d.js" data-part="ui/title_fx"></script>
 <script src="js/input.04d25fc790.js" data-part="input"></script>
 <script src="js/ui/keyconfig.91b16b1121.js" data-part="ui/keyconfig"></script>
-<script src="js/ui/settings.515906f39e.js" data-part="ui/settings"></script>
+<script src="js/ui/settings.67cabca277.js" data-part="ui/settings"></script>
 <script src="js/ui/battle_pause.cb43f0a751.js" data-part="ui/battle_pause"></script>
 <script src="js/ui/superchat.66f0be8445.js" data-part="ui/superchat"></script>
 <script src="js/audio/se.1fd4c440a0.js" data-part="audio/se"></script>
@@ -700,7 +771,7 @@
 <script src="js/audio/bgm.23f530b1e2.js" data-part="audio/bgm"></script>
 <script src="js/audio/soundtrack_data.f7edb664e3.js" data-part="audio/soundtrack_data"></script>
 <script src="js/audio/soundtrack.724cf3c9b5.js" data-part="audio/soundtrack"></script>
-<script src="js/ui/soundtrack.237a8c312c.js" data-part="ui/soundtrack"></script>
+<script src="js/ui/soundtrack.94bbe435fb.js" data-part="ui/soundtrack"></script>
 <script src="js/audio/voice.8a1db40b13.js" data-part="audio/voice"></script>
 <script src="js/loop.116c451fd5.js" data-part="loop"></script>
 <script src="js/dev/sim.78190e887f.js" data-part="dev/sim"></script>

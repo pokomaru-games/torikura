@@ -1,0 +1,560 @@
+/* バトル専用HUD。対戦外の画面には適用しない。配置の寸法はlayout()で実領域から計測する。 */
+#app { --hud-ink:#eef4ff; --hud-muted:#a8bad0; --hud-edge:#405069; --hud-bg:#101b2b; --button:64px; --button-gap:10px;
+  background:radial-gradient(ellipse at 50% 35%,#1c3040 0,#101a2a 65%); box-sizing:border-box; color:var(--hud-ink); }
+#app h2 { font-size:12px; line-height:1.4; letter-spacing:.08em; margin:0 0 12px; color:#c4d3e6; }
+#battleLeft,#battleRight,#boardSlot { min-width:0; min-height:0; }
+#boardSlot { display:flex; align-items:center; justify-content:center; overflow:visible; }
+#app #stageWrap { margin:0!important; flex:none; width:var(--board-size,300px); height:var(--board-size,300px); border-radius:10px; }
+#app #cv { display:block; border-radius:8px; }
+#app .battlePanel { background:linear-gradient(140deg,#233246,#1a2638); border:1px solid var(--hud-edge); border-radius:14px; padding:14px; box-shadow:inset 0 1px 0 #ffffff0b; }
+#app #hud { box-sizing:border-box; max-width:none; width:100%; padding:0; gap:6px; }
+#app #hudMain { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:8px; }
+#app #hudButtons { display:flex; gap:6px; }
+#app .hbtn { border:1px solid #506078; border-radius:10px; background:linear-gradient(#2a3a50,#1f2b3e); color:#d2ddea; box-shadow:0 2px 0 #080f1a; width:36px; height:36px; padding:0; font-size:21px; flex:none; }
+#app #fanHeading { display:none; }
+#app #gauge { width:100%; height:auto; min-height:0; padding:0; background:none; border:0; border-radius:10px; box-shadow:none; overflow:hidden; }
+#app #fanScores { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; width:100%; padding:2px; box-sizing:border-box; }
+#app .fanEntry { --fc:#7294bd; position:relative; display:grid; grid-template-columns:28px minmax(0,1fr); grid-template-rows:auto auto; align-items:center; gap:0 7px;
+  height:auto; min-width:0; padding:7px 8px; box-sizing:border-box; border:1.5px solid color-mix(in srgb,var(--fc) 72%,#405069); border-radius:10px;
+  background:linear-gradient(125deg,color-mix(in srgb,var(--fc) 23%,#192739),color-mix(in srgb,var(--fc) 10%,#142032)); }
+#app .fanEntry[data-player="0"] { border-color:var(--fc); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 65%,transparent),0 0 9px color-mix(in srgb,var(--fc) 22%,transparent); }
+#app .fanFace { grid-row:1/-1; align-self:center; width:28px; height:28px; display:grid; place-items:center; border-radius:50%; background:#192337; border:1.5px solid var(--fc); }
+#app .fanFace .hudCharIc { width:100%; height:100%; border:0; box-shadow:none; margin:0; object-fit:cover; }
+#app .fanLabel { font-size:10px; font-weight:800; line-height:1.15; color:#d5e0ed; }
+#app .fanLabel.fanYou { display:inline-block; padding:1px 6px; border-radius:999px; background:color-mix(in srgb,var(--fc) 82%,#1b263b); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.65); white-space:nowrap; }
+#app .fanFigure { min-width:0; width:100%; height:auto; padding:0; }
+#app .fanNumberBox { position:relative; padding:0 12px 0 0; height:20px; gap:3px; justify-content:flex-start; overflow:visible; box-sizing:border-box; }
+#app .fanDigits { display:inline-block; transform-origin:left center; font-size:18px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; letter-spacing:-.04em; }
+#app .fanUnit { position:absolute; right:0; bottom:3px; font-size:9px; opacity:.75; }
+#app .fanDelta { font-size:10px; height:12px; line-height:12px; text-align:right; }
+#app .fanDelta.gain { color:#76e6ae; } #app .fanDelta.loss { color:#ff969e; }
+#app .fanTeam { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:4px; border:1px solid var(--tc); border-radius:11px; padding:5px; box-sizing:border-box; background:#182639; }
+#app .fanTeam .fanEntry { padding:4px 5px; }
+#app .fanTotal { display:flex; align-items:center; flex-wrap:wrap; column-gap:4px; }
+#app .fanTotal .fanNumberBox { height:22px; width:auto; }
+#app .fanTotal .fanDigits { font-size:17px; }
+#app .fanTotal .fanDelta { flex:1; }
+#app .fanTotal { display:block; }
+#app .fanTotal .fanNumberBox { width:100%; }
+#app .fanCaption { font-size:10px; } #app .fanTeamName { font-size:9px; color:#c9d7e7; }
+#app #gauge.secret .fanUnit { visibility:hidden; }
+#app #timeGauge { position:relative; width:100%; height:24px; overflow:visible; background:#26354a; border:1px solid #50627a; border-radius:20px; box-shadow:inset 0 1px 3px #0006; margin:0; }
+#app #timeFill { height:100%; border-radius:20px; }
+#mobileClockText { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:0 8px; background:#132031; font-size:16px; line-height:26px; letter-spacing:.04em; font-variant-numeric:tabular-nums; }
+#app #pad { max-width:none; width:100%; min-height:0; flex:none; position:relative; pointer-events:none; }
+#app #fireBtn,#app #parryBtn,#app #skillBtn { position:absolute; width:var(--button); height:var(--button); box-sizing:border-box; pointer-events:auto; touch-action:none; margin:0; }
+#app #fireBtn { right:12px; bottom:12px; font-size:14px; background:radial-gradient(circle at 35% 25%,#ffe698,#ffc846 65%,#e79514); border:2px solid #ffdd78; color:#55380b; box-shadow:0 4px 0 #9c6515,0 6px 15px #0004; }
+#app #fireBtn.locked { background:radial-gradient(circle at 35% 30%,#8b96a6,#536171); border-color:#8291a3; color:#d5dce6; box-shadow:0 4px 0 #33404f; }
+#app #parryBtn { right:12px; bottom:calc(12px + var(--button) + var(--button-gap)); border:2px solid #6eb5d8; font-size:12px; background:conic-gradient(#405268 calc(var(--cool,0)*1turn),#347da7 0); }
+#app #parryBtn.remote { background:#72549c; border-color:#bea3e8; }
+#app #skillBtn { right:calc(12px + var(--button) + var(--button-gap)); bottom:12px; border:1px solid #b49b5d; font-size:12px;
+  background:conic-gradient(from 0deg,#ffd675 calc(var(--g,0)*1turn),#414a51 0); box-shadow:0 4px 0 #0a1019,0 5px 14px #0005; }
+#app #skillBtn::before { content:''; position:absolute; inset:5px; border-radius:50%; background:radial-gradient(circle at 45% 35%,#34404c,#192430); }
+#app #skillBtn .sg { display:none; } #app #skillBtn b { font-size:12px; line-height:1.2; }
+#app #skillBtn.full { border-color:#ffe08a; } #app #skillBtn.full b { color:#ffe5a5; font-size:11px; }
+#app #skillBtn.dim { filter:none; opacity:.8; }
+#app #fwCount { position:absolute; top:48px; left:112px; right:calc(24px + var(--button)*2 + var(--button-gap)); width:auto; transform:none; text-align:center; white-space:normal; font-size:11px; line-height:1.35; opacity:1; }
+#app .stockIcons { display:block; font-size:17px; line-height:1.3; white-space:nowrap; letter-spacing:-3px; }
+#app .stockIcons i { font-style:normal; color:#eaca78; margin-right:4px; } #app .stockIcons i:nth-child(2) { color:#e291b7; } #app .stockIcons i:nth-child(3) { color:#6cc5cc; }
+#app .stockCount { display:block; font-size:13px; color:#e5edf7; }
+#app .stockState { display:block; margin-top:5px; color:#a8bad0; font-size:10px; }
+#app #stickGuide { left:12px; bottom:12px; width:92px; height:92px; box-sizing:border-box; background:#ffffff04; border:2px dashed #7a8b9c66; }
+#app #stickGuide span { width:34px; height:34px; }
+#app #itemDock { pointer-events:auto; }
+#app #itemBar { position:static; display:none; max-height:none!important; width:100%; gap:5px; padding:0; box-sizing:border-box; flex-direction:row; flex-wrap:nowrap; align-items:stretch; overflow-x:auto; }
+#app #itemBar.on { display:flex; } #app #itemBar .it { box-sizing:border-box; flex:none; display:flex; gap:3px; height:25px; padding:0 5px; font-size:10px; border-radius:6px; background:#25364a; border:1px solid #526178; }
+#app #itemBar .it img { width:19px; height:19px; } #app .itemName { display:none; }
+#app #hudLocation { color:#e6cd8e; font-size:13px; line-height:1.5; padding:12px; border-top:1px solid #3b4b62; }
+#app #minimapDock[hidden] { display:none; } #app #hudMinimap { display:block; width:100%; max-width:176px; height:auto; margin:auto; }
+#app #timerPanel,#app #pcStatus,#app #pcActions { min-width:0; }
+#app:not(.hudPc) #battleLeft,#app:not(.hudPc) #battleRight { display:none; }
+/* PC: 左に時間・状態・操作、中央は正方形、右に観客と取得中の地図。 */
+#app.hudPc { display:grid; grid-template-columns:clamp(180px,18vw,248px) minmax(0,1fr) clamp(202px,21vw,282px); grid-template-rows:minmax(0,1fr); gap:16px; align-items:stretch;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
+#app.hudPc #battleLeft,#app.hudPc #battleRight { display:flex; flex-direction:column; gap:14px; overflow-y:auto; scrollbar-width:thin; }
+#app.hudPc #battleLeft { grid-column:1; grid-row:1; } #app.hudPc #boardSlot { grid-column:2; grid-row:1; } #app.hudPc #battleRight { grid-column:3; grid-row:1; }
+#app.hudPc #timerPanel { display:flex; justify-content:center; padding:2px; }
+#app.hudPc #clockDial { width:min(100%,184px); aspect-ratio:1; border-radius:50%; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  background:conic-gradient(var(--clock-color,#2ed573) calc(var(--clock-ratio,1)*1turn),#2d4545 0); box-shadow:0 0 20px #37d58312; }
+#app.hudPc #clockDial::before { content:''; position:absolute; inset:13px; background:radial-gradient(circle,#1e3041,#12202f); border-radius:50%; border:2px solid #365556; }
+#app.hudPc #clockDial span,#app.hudPc #clockDial strong { position:relative; z-index:1; }
+#app.hudPc #clockDial span { color:#b7cbda; font-size:11px; letter-spacing:.1em; }
+#app.hudPc #pcClockText { font-size:clamp(28px,3.0vw,42px); letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+#app.hudPc .myProfile { display:flex; align-items:center; gap:12px; } #app.hudPc #myFace .hudCharIc { width:46px; height:46px; border-radius:12px; }
+#app.hudPc #myHP { display:flex; align-items:center; gap:5px; margin-top:6px; }
+#app.hudPc #myHP .hpHeart { width:26px; height:24px; display:block; flex:none; }
+#app.hudPc #pcActions { --button:clamp(44px,4.2vw,54px); }
+#app.hudPc #fwCount { position:static; margin-top:12px; text-align:left; } #app.hudPc .stockIcons { display:inline; margin-right:8px; } #app.hudPc .stockCount { display:inline; }
+#app.hudPc .stockState { font-size:11px; }
+#app.hudPc #pad { height:64px; width:100%; display:flex; gap:9px; justify-content:center; align-items:flex-start; --button:clamp(44px,4.2vw,54px); }
+#app.hudPc #fireBtn,#app.hudPc #parryBtn,#app.hudPc #skillBtn { position:relative; inset:auto; flex:none; font-size:11px; }
+#app.hudPc #fireBtn { order:1; } #app.hudPc #parryBtn { order:2; } #app.hudPc #skillBtn { order:3; }
+#app.hudPc #pcActionKeys { display:flex; justify-content:center; gap:9px; margin-bottom:14px; }
+#app.hudPc #pcActionKeys kbd { width:var(--button); box-sizing:border-box; text-align:center; background:none; color:#a8bad0; font-size:11px; }
+#app.hudPc #skillBtn { overflow:visible; } #app.hudPc #stickGuide { display:none; }
+#app.hudPc #moveKeys { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:5px; font-size:10px; color:#bacbde; border-top:1px solid #3c4c61; padding-top:10px; }
+#app kbd { font-family:inherit; background:#344359; border-radius:4px; padding:3px 4px; }
+#app.hudPc #itemDock:has(.on) { padding:10px; background:#1b2a3d; border:1px solid #405069; border-radius:12px; }
+#app.hudPc #itemBar { flex-direction:column; overflow:visible; } #app.hudPc #itemBar .it { height:28px; flex:1; justify-content:flex-start; font-size:11px; }
+#app.hudPc .itemName { display:inline; flex:1; } #app.hudPc #itemBar .it span:last-child { margin-left:auto; }
+#app.hudPc #hudMain { display:flex; flex-direction:column; gap:14px; }
+#app.hudPc #hudButtons { order:0; align-self:flex-end; } #app.hudPc #fanHeading { display:block; order:1; margin:0; }
+#app.hudPc #gauge { order:2; } #app.hudPc #fanScores { grid-template-columns:minmax(0,1fr); gap:9px; }
+#app.hudPc .fanEntry { padding:10px 12px; grid-template-columns:40px minmax(0,1fr); gap:2px 10px; }
+#app.hudPc .fanFace { width:40px; height:40px; } #app.hudPc .fanLabel { font-size:12px; }
+#app.hudPc .fanNumberBox { height:28px; } #app.hudPc .fanDigits { font-size:clamp(20px,1.8vw,26px); } #app.hudPc .fanUnit { font-size:11px; }
+#app.hudPc .fanDelta { font-size:12px; height:15px; line-height:15px; }
+#app.hudPc .fanTeam { padding:8px; gap:7px; } #app.hudPc .fanTeam .fanEntry { padding:6px 7px; grid-template-columns:30px minmax(0,1fr); gap:1px 7px; }
+#app.hudPc .fanTeam .fanFace { width:30px; height:30px; } #app.hudPc .fanTeam .fanDigits { font-size:21px; }
+#app.hudPc .fanTeam .fanTotal .fanDigits { font-size:24px; } #app.hudPc #timeGauge { display:none; }
+#app.hudPc #hudLocation { margin-top:8px; } #app.hudPc #minimapDock h2 { margin-bottom:8px; }
+/* スマホ縦。3アクションは花火を基準に共通のL字配置にする。 */
+#app.hudPortrait { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) 174px; gap:6px; padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left)); }
+#app.hudPortrait,#app.hudLand { align-items:stretch; }
+#app.hudPortrait #boardSlot,#app.hudLand #boardSlot { align-self:stretch; }
+#app.hudPortrait #hud { grid-row:1; } #app.hudPortrait #boardSlot { grid-row:2; }
+#app.hudPortrait #pad { grid-row:3; height:100%; } #app.hudPortrait #itemDock { position:absolute; top:0; left:0; right:0; height:26px; }
+#app.hudPortrait #hudButtons { flex-direction:column; gap:6px; }
+#app.hudPortrait .fanTeam .fanNumberBox { height:18px; } #app.hudPortrait .fanTeam .fanEntry .fanDigits { font-size:16px; }
+#app.hudPortrait .fanTeam .fanEntry { grid-template-columns:22px minmax(0,1fr); gap:0 4px; } #app.hudPortrait .fanTeam .fanFace { width:22px; height:22px; }
+#app.hudPortrait .fanTeam .fanEntry .fanDelta { height:10px; line-height:10px; font-size:9px; }
+/* スマホ横。盤面の左右に操作領域を確保し、上部カードは横一列。 */
+#app.hudLand { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); gap:6px; --button:62px;
+  padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+#app.hudLand #fanScores { grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+#app.hudLand #gauge.fanBoard { padding:0; }
+#app.hudLand .fanEntry { padding:5px 7px; }
+#app.hudLand #fanScores.teamFans { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#app.hudLand .fanTeam { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; padding:3px; }
+#app.hudLand .fanTeam .fanTotal { grid-column:1/-1; } #app.hudLand .fanTeam .fanEntry { grid-template-columns:20px minmax(0,1fr); gap:0 4px; padding:3px 5px; }
+#app.hudLand .fanTeam .fanFace { width:20px; height:20px; } #app.hudLand .fanTeam .fanLabel { font-size:9px; }
+#app.hudLand .fanTeam .fanDigits { font-size:17px; } #app.hudLand .fanTeam .fanNumberBox { height:18px; }
+#app.hudLand .fanTeam .fanTotal .fanNumberBox { height:17px; } #app.hudLand .fanTeam .fanTotal .fanDelta { height:10px; line-height:10px; }
+#app.hudLand #timeGauge { height:10px; } #app.hudLand #mobileClockText { font-size:14px; line-height:18px; }
+#app.hudLand #boardSlot { margin-left:112px; margin-right:168px; }
+#app.hudLand #pad { position:absolute; top:var(--hud-bottom,80px); left:env(safe-area-inset-left,0px); right:env(safe-area-inset-right,0px); bottom:env(safe-area-inset-bottom,0px); width:auto; height:auto; z-index:4; }
+#app.hudLand #fwCount { top:10px; left:auto; right:10px; width:148px; }
+#app.hudLand #itemDock { position:absolute; left:8px; top:3px; width:96px; }
+#app.hudLand #itemBar { flex-wrap:wrap; gap:3px; overflow:visible; } #app.hudLand #itemBar .it { width:44px; height:24px; padding:0 2px; gap:2px; font-size:9px; }
+#app.hudLand #stickGuide { width:86px; height:86px; }
+#app.hudLand #fireBtn,#app.hudLand #parryBtn,#app.hudLand #skillBtn,#app.hudPortrait #skillBtn { width:var(--button); height:var(--button); }
+#app.hudLand #fireBtn { right:12px; bottom:12px; }
+#app.hudLand #parryBtn { right:12px; bottom:calc(12px + var(--button) + var(--button-gap)); }
+#app.hudLand #skillBtn,#app.hudPortrait #skillBtn { right:calc(12px + var(--button) + var(--button-gap)); bottom:12px; }
+#app.hudLand #banner { position:fixed; inset:var(--hud-bottom,80px) 0 0; width:auto; height:auto; }
+@media (max-height:700px) {
+  #app.hudPc #clockDial { width:132px; } #app.hudPc .battlePanel { padding:10px; }
+  #app.hudPc h2 { margin-bottom:8px; }
+}
+#app.practicing #timeGauge { display:none; } #app.practicing #timerPanel { opacity:.5; }
+@media (max-width:359px) and (min-height:541px), (max-width:519px) and (max-height:600px) {
+  #app.hudPortrait { grid-template-rows:auto minmax(0,1fr) 156px; --button:56px; --button-gap:8px; }
+  #app.hudPortrait .fanEntry { grid-template-columns:22px minmax(0,1fr); gap:0 4px; padding:5px; }
+  #app.hudPortrait .fanFace { width:22px; height:22px; } #app.hudPortrait .fanDigits { font-size:14px; }
+  #app.hudPortrait #fwCount { left:88px; right:138px; top:48px; }
+  #app.hudPortrait #stickGuide { width:70px; height:70px; } #app.hudPortrait #stickGuide span { width:27px; height:27px; }
+}
+@media (max-height:360px) {
+  #app.hudLand { --button:52px; --button-gap:8px; gap:4px; }
+  #app.hudLand .fanEntry { grid-template-columns:20px minmax(0,1fr); padding:3px 5px; gap:0 4px; }
+  #app.hudLand .fanFace { width:20px; height:20px; } #app.hudLand .fanDigits { font-size:14px; }
+  #app.hudLand .fanLabel { font-size:9px; } #app.hudLand .fanDelta { height:10px; line-height:10px; }
+  #app.hudLand .fanTeam .fanEntry .fanDigits { font-size:14px; }
+  #app.hudLand #boardSlot { margin-left:100px; margin-right:140px; }
+  #app.hudLand #fwCount { width:128px; top:4px; right:6px; }
+  #app.hudLand #stickGuide { width:72px; height:72px; }
+  #app.hudLand #itemDock { width:96px; left:3px; }
+}
+
+/* 第二次改修: 盤面内情報と、停止メニューを共通化する。 */
+#app .hbtn[hidden] { display:none; }
+/* 2026-12-16 一時停止のアイコンは文字「Ⅱ」をやめ、CSS で描く2本の縦棒にした(フォント・端末で形が変わらない)。
+   大きさはボタンの文字サイズ(各画面で px 指定)に比例させ、ボタンの位置・大きさは変えない */
+#btnPause .pauseIcon { display:block; position:relative; width:.6em; height:.72em; margin:0 auto; }
+#btnPause .pauseIcon::before, #btnPause .pauseIcon::after { content:''; position:absolute; top:0; bottom:0; width:.2em; border-radius:.04em; background:currentColor; }
+#btnPause .pauseIcon::before { left:0; } #btnPause .pauseIcon::after { right:0; }
+#app #stageTag { display:none!important; }
+#boardLocation { position:absolute; right:6px; bottom:6px; max-width:calc(100% - 26px); padding:0; border:0; border-radius:0;
+  background:none; color:#fff; font-weight:700; text-shadow:-1px -1px 0 #000,0 -1px 0 #000,1px -1px 0 #000,-1px 0 0 #000,1px 0 0 #000,-1px 1px 0 #000,0 1px 0 #000,1px 1px 0 #000;
+  font-size:clamp(9px,1vw,12px); line-height:1.35; pointer-events:none; z-index:4; }
+#app.inRes #boardLocation,#app:has(#banner.pre) #boardLocation { display:none; }
+#app .fanNumberBox { padding:0; }
+#app .fanCount { display:inline-flex; align-items:baseline; gap:2px; transform-origin:left center; white-space:nowrap; }
+#app .fanUnit { position:static; }
+#app.hudPc { grid-template-columns:var(--pc-left,248px) var(--pc-board,800px) var(--pc-right,282px); gap:20px; justify-content:center; }
+#app.hudPc .hbtn { width:44px; height:44px; font-size:25px; }
+#app.hudPc #pcActions,#app.hudPc #pad { --button:clamp(44px,calc(2vw + 28px),64px); }
+#app.hudPc #pad { height:74px; }
+#app.hudPc .fanDigits { font-size:clamp(20px,1.7vw,28px); }
+#app.hudPc .fanTeam .fanDigits { font-size:24px; }
+#app.hudPc #pcActionKeys kbd,#app.hudPc #moveKeys,#app.hudPc .stockState,#app.hudPc #itemBar .it { font-size:12px; }
+#app.hudPc h2 { font-size:14px; }
+#app #parryBtn { flex-direction:column; gap:2px; }
+#app #parryBtn>span { order:2; }
+#app .shieldIcon { width:18px; height:20px; order:1; display:block; flex:none; }
+#app #parryBtn.remote .shieldIcon { display:none; }
+#app #skillBtn { flex-direction:column; gap:1px; }
+#app .skillIcon { position:relative; z-index:1; width:15px; height:15px; display:block; flex:none; }
+#app #skillBtn.full .skillIcon { width:12px; height:12px; }
+#app.hudPc .skillIcon { width:calc(var(--button) * .22); height:calc(var(--button) * .22); }
+#app.hudPc #skillBtn.full .skillIcon { display:none; }
+#app.hudLand .skillIcon { width:14px; height:14px; }
+#app .fireCount { display:inline-flex; align-items:center; justify-content:center; gap:2px; }
+#app .fireIcon { width:1em; height:1em; vertical-align:-0.15em; }
+#app #fireBtn .fireIcon { filter:drop-shadow(0 1px 1.5px rgba(74,37,0,.78)); }
+#app .stockIcons { display:inline-flex; align-items:center; gap:2px; }
+#app .stockIcons .fireIcon { width:14px; height:14px; }
+#app:not(.hudPc) #fwCount { display:none; }
+#app:not(.hudPc) #fireBtn { display:flex; flex-direction:column; gap:1px; line-height:1.15; padding:3px; }
+#app:not(.hudPc) #fireBtn.off { display:none; }
+#app .fireTitle { font-size:11px; font-weight:700; }
+#app .fireCount { font-size:12px; font-weight:700; }
+#app .fireState { font-size:9px; font-weight:700; }
+#landLeft,#landRight { display:none; min-width:0; min-height:0; }
+/* 縦: カードを横方向に詰め、残数は花火ボタンへ移す。 */
+#app.hudPortrait { grid-template-rows:auto minmax(0,1fr) 154px; }
+#app.hudPortrait .hbtn { width:40px; height:40px; }
+#app.hudPortrait #fanScores { gap:4px; }
+#app.hudPortrait .fanEntry { grid-template-columns:22px 26px minmax(0,1fr); grid-template-rows:auto; gap:3px; padding:4px 5px; }
+#app.hudPortrait .fanFace { grid-column:1; grid-row:1; width:22px; height:22px; }
+#app.hudPortrait .fanLabel { grid-column:2; grid-row:1; font-size:9px; }
+#app.hudPortrait .fanFigure { grid-column:3; grid-row:1; }
+#app.hudPortrait .fanNumberBox { height:18px; }
+#app.hudPortrait .fanDigits { font-size:16px; }
+#app.hudPortrait .fanDelta { height:9px; line-height:9px; font-size:8px; }
+#app.hudPortrait .fanTeam { padding:3px; gap:3px; }
+#app.hudPortrait .fanTeam .fanEntry { grid-template-columns:20px minmax(0,1fr); grid-template-rows:auto auto; padding:2px 3px; gap:0 4px; }
+#app.hudPortrait .fanTeam .fanFace { grid-column:1; grid-row:1/3; width:20px; height:20px; }
+#app.hudPortrait .fanTeam .fanLabel { grid-column:2; grid-row:1; }
+#app.hudPortrait .fanTeam .fanFigure { grid-column:2; grid-row:2; }
+#app.hudPortrait .fanTeam .fanTotal { grid-column:auto; grid-row:auto; }
+#app.hudPortrait .fanTeam .fanTotal .fanDigits { font-size:14px; }
+#app.hudPortrait .fanTeam .fanEntry .fanDigits { font-size:14px; }
+#app.hudPortrait #timeGauge { height:18px; }
+#app.hudPortrait #mobileClockText { font-size:14px; line-height:22px; }
+#app.hudPortrait #itemDock { left:0; right:calc(24px + var(--button)*2 + var(--button-gap)); width:auto; height:auto; }
+#app.hudPortrait #itemBar { flex-wrap:wrap; gap:4px; overflow:visible; }
+#app.hudPortrait #itemBar .it { width:48px; height:22px; padding:0 3px; }
+#app.hudPortrait #itemBar .it img { width:17px; height:17px; }
+#app.hudPortrait #stickGuide { bottom:8px; }
+/* 横: 上部HUDを撤去し、盤面の左右だけを使う。 */
+#app.hudLand { grid-template-columns:112px minmax(0,1fr) 132px; grid-template-rows:minmax(0,1fr); gap:8px; }
+#app.hudLand #landLeft,#app.hudLand #landRight { display:block; position:relative; height:100%; }
+#app.hudLand #landLeft { grid-column:1; grid-row:1; }
+#app.hudLand #landRight { grid-column:3; grid-row:1; }
+#app.hudLand #boardSlot { grid-column:2; grid-row:1; margin:0; }
+#app.hudLand #hud { padding:0; gap:5px; display:flex; flex-direction:column; }
+#app.hudLand { touch-action:pan-y; }
+#app.hudLand #hud { max-height:calc(100% - 88px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+#app.hudLand #boardSlot,#app.hudLand #pad,#app.hudLand #stickGuide { touch-action:none; }
+#app.hudLand #hudMain { display:block; }
+#app.hudPc.practicing #hudMain, #app.hudLand.practicing #hudMain, #app.practicing #hudMain, #app.practicing #timeGauge { display:none; }
+#app.hudLand #timeGauge { order:-1; height:27px; background:none; border:0; box-shadow:none; }
+#app.hudLand #timeFill { display:none; }
+#app.hudLand #mobileClockText { position:static; transform:none; display:block; text-align:center; padding:0; background:none; font-size:22px; line-height:27px; }
+#app.hudLand #fanScores,#app.hudLand #fanScores.teamFans { display:flex; flex-direction:column; gap:4px; }
+#app.hudLand .fanEntry,#app.hudLand .fanTeam .fanEntry { display:grid; grid-template-columns:29px minmax(0,1fr); grid-template-rows:auto; padding:3px 4px; gap:0 3px; }
+#app.hudLand .fanFace { display:none; }
+#app.hudLand .fanLabel { grid-column:1; grid-row:1; font-size:10px; }
+#app.hudLand .fanFigure { grid-column:2; grid-row:1; }
+#app.hudLand .fanNumberBox { height:18px; }
+#app.hudLand .fanDigits,#app.hudLand .fanTeam .fanEntry .fanDigits { font-size:15px; }
+#app.hudLand .fanDelta { font-size:8px; height:9px; line-height:9px; }
+#app.hudLand .fanTeam { display:flex; flex-direction:column; gap:3px; padding:3px; }
+#app.hudLand .fanTotal .fanNumberBox { height:18px; }
+#app.hudLand .fanTeam .fanTotal .fanDigits { font-size:15px; }
+#app.hudLand .fanCaption { font-size:9px; }
+#app.hudLand #hudButtons { position:absolute; top:4px; right:6px; z-index:5; }
+#app.hudLand .hbtn { width:40px; height:40px; }
+#app.hudLand #itemDock { position:absolute; top:52px; left:4px; right:4px; width:auto; z-index:5; }
+#app.hudLand #itemBar { justify-content:flex-end; }
+#app.hudLand #itemBar .it { width:48px; }
+#app.hudLand #pad { position:absolute; inset:0; height:100%; width:100%; }
+#app.hudLand #fireBtn,#app.hudLand #parryBtn { right:6px; }
+#app.hudLand #skillBtn { right:calc(6px + var(--button) + var(--button-gap)); }
+#app.hudLand #stickGuide { left:8px; bottom:8px; }
+#app.hudLand #banner { inset:0; }
+#app.paused,#app.paused * { animation-play-state:paused!important; }
+#pauseMenu[hidden] { display:none; }
+#pauseMenu { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); box-sizing:border-box; background:rgba(5,12,22,.78); touch-action:pan-y; }
+.pausePanel { width:min(100%,340px); box-sizing:border-box; max-height:100%; overflow:auto; padding:24px; border:1px solid #61748a; border-radius:18px; background:linear-gradient(145deg,#26394e,#152235); box-shadow:0 20px 60px #0008; }
+.pauseEyebrow { color:#d9c18a; font-size:10px; letter-spacing:.25em; margin-bottom:6px; }
+.pausePanel h2 { margin:0; font-size:24px; }
+.pausePanel p { color:#bacbdd; font-size:12px; margin:9px 0 20px; }
+.pausePanel button { display:block; width:100%; margin-top:9px; min-height:42px; border:1px solid #61768b; border-radius:9px; background:#2e4258; color:#f1f5fa; font-size:14px; font-weight:700; }
+.pausePanel .pausePrimary { background:#d1af60; border-color:#f7d58d; color:#1b2430; }
+.pausePanel #pauseExit { color:#f0b5b9; }
+.pausePanel button:focus-visible { outline:3px solid #e5cb86; outline-offset:2px; }
+@media (max-height:280px) {
+  #app.hudLand #itemDock { top:42px; }
+  #app.hudLand #itemBar { gap:2px; }
+  #app.hudLand #itemBar .it { width:40px; height:20px; padding:0 2px; gap:2px; }
+  #app.hudLand #itemBar .it img { width:15px; height:15px; }
+}
+@media (min-width:700px) { #app.hudLand { grid-template-columns:150px minmax(0,1fr) 172px; } }
+@media (max-width:359px), (max-width:519px) and (max-height:600px) {
+  #app.hudPortrait { grid-template-rows:auto minmax(0,1fr) 144px; }
+  #app.hudPortrait .fanDigits { font-size:14px; }
+  #app.hudPortrait #fanScores:not(.teamFans) .fanEntry { grid-template-columns:20px 22px minmax(0,1fr); gap:2px; padding:3px; }
+  #app.hudPortrait #fanScores:not(.teamFans) .fanFace { width:20px; height:20px; }
+  #app.hudPortrait #fanScores:not(.teamFans) .fanLabel { font-size:8px; }
+}
+@media (max-height:360px) {
+  #app.hudLand #timeGauge,#app.hudLand #mobileClockText { height:24px; line-height:24px; font-size:20px; }
+  #app.hudLand #fanScores { gap:3px; }
+  #app.hudLand .fanEntry,#app.hudLand .fanTeam .fanEntry { padding:1px 3px; gap:0 2px; grid-template-columns:28px minmax(0,1fr); }
+  #app.hudLand .fanDigits,#app.hudLand .fanTeam .fanEntry .fanDigits { font-size:12px; }
+  #app.hudLand .fanNumberBox,#app.hudLand .fanTeam .fanNumberBox { height:14px; }
+  #app.hudLand .fanTeam .fanTotal .fanDigits { font-size:13px; }
+  #app.hudLand .fanDelta,#app.hudLand .fanTeam .fanEntry .fanDelta { font-size:7px; height:7px; line-height:7px; }
+  #app.hudLand .fanTeam { padding:2px; gap:2px; }
+  #app.hudLand .fanLabel { font-size:8px; }
+  #app.hudLand .fanTeam .fanTotal .fanNumberBox { height:16px; }
+  #app.hudLand .hbtn { width:36px; height:36px; }
+  #app.hudLand #itemDock { top:46px; }
+  #app.hudLand #stickGuide { width:72px; height:72px; }
+  .pausePanel { padding:14px 20px; }
+  .pausePanel p { margin:5px 0 10px; }
+  .pausePanel button { min-height:34px; margin-top:6px; font-size:13px; }
+}
+
+/* 人数をカードの縦中央へ置き、増減は下側に独立させる。 */
+#app .fanEntry .fanFigure { position:static; display:flex; align-items:center; align-self:stretch; grid-row:1/-1; }
+#app .fanEntry .fanNumberBox { height:auto; width:100%; justify-content:flex-end; }
+#app .fanEntry .fanCount { transform-origin:right center; }
+#app .fanEntry .fanDelta { position:absolute; right:5px; bottom:2px; }
+#app.hudPc .fanEntry { grid-template-columns:48px minmax(0,1fr); grid-template-rows:1fr; min-height:84px; gap:0 10px; }
+#app.hudPc .fanEntry.isMe { grid-template-rows:1fr auto; gap:3px 10px; }
+#app.hudPc .fanEntry .fanDelta { right:12px; bottom:3px; }
+#app.hudPc .fanFace { grid-column:1; grid-row:1/-1; justify-self:center; align-self:center; }
+#app.hudPc .fanEntry.isMe .fanFace { grid-row:1; }
+#app.hudPc .fanLabel { grid-column:1; grid-row:2; justify-self:center; text-align:center; font-size:10px; }
+#app.hudPc .fanEntry .fanFigure { grid-column:2; }
+#app.hudPc .fanDigits { font-size:clamp(26px,2vw,34px); }
+#app.hudPc .fanTeam .fanEntry { grid-template-columns:44px minmax(0,1fr); grid-template-rows:1fr; min-height:74px; }
+#app.hudPc .fanTeam .fanEntry.isMe { grid-template-rows:1fr auto; }
+#app.hudPc .fanTeam .fanDigits { font-size:clamp(26px,1.8vw,28px); }
+#app.hudPc .fanTeam .fanTotal .fanDigits { font-size:clamp(26px,2vw,30px); }
+#app.hudPortrait .fanEntry,#app.hudPortrait .fanTeam .fanEntry { grid-template-columns:36px minmax(0,1fr); grid-template-rows:1fr; gap:0 4px; min-height:52px; padding:5px; }
+#app.hudPortrait .fanEntry.isMe,#app.hudPortrait .fanTeam .fanEntry.isMe { grid-template-rows:1fr auto; gap:2px 4px; }
+#app.hudPortrait .fanFace,#app.hudPortrait .fanTeam .fanFace { grid-column:1; grid-row:1/-1; justify-self:center; align-self:center; }
+#app.hudPortrait .fanEntry.isMe .fanFace,#app.hudPortrait .fanTeam .fanEntry.isMe .fanFace { grid-row:1; }
+#app.hudPortrait .fanLabel,#app.hudPortrait .fanTeam .fanLabel { grid-column:1; grid-row:2; justify-self:center; text-align:center; font-size:8.5px; padding:1px 4px; }
+#app.hudPortrait .fanEntry .fanFigure,#app.hudPortrait .fanTeam .fanEntry .fanFigure { grid-column:2; grid-row:1/-1; }
+#app.hudPortrait .fanDigits,#app.hudPortrait .fanTeam .fanEntry .fanDigits { font-size:20px; }
+#app.hudPortrait .fanTeam .fanTotal .fanDigits { font-size:18px; }
+#app.hudPortrait .fanTeam .fanTotal .fanNumberBox { height:24px; }
+#app.hudLand { --button:93px; grid-template-columns:124px minmax(0,1fr) 208px; }
+#app.hudLand #hud { max-height:calc(100% - 104px); }
+#app.hudLand #stageWrap { margin:0!important; }
+#app.hudLand .fanEntry,#app.hudLand .fanTeam .fanEntry { min-height:34px; }
+#app.hudLand .fanEntry .fanDelta { left:4px; right:auto; bottom:1px; text-align:left; }
+#app.hudLand .fanDigits,#app.hudLand .fanTeam .fanEntry .fanDigits { font-size:20px; }
+#app.hudLand .fanTeam .fanTotal .fanDigits { font-size:22px; }
+#app.hudLand .fanTotal .fanNumberBox { height:27px; }
+#app.hudLand .fireTitle,#app.hudLand #parryBtn { font-size:15px; }
+#app.hudLand .fireCount,#app.hudLand #skillBtn b { font-size:17px; }
+#app.hudLand .fireState { font-size:11px; }
+#app.hudLand .shieldIcon { width:28px; height:28px; }
+@media (min-width:700px) { #app.hudLand { grid-template-columns:168px minmax(0,1fr) 208px; } }
+@media (max-width:359px), (max-width:519px) and (max-height:600px) {
+  #app.hudPortrait .fanEntry,#app.hudPortrait .fanTeam .fanEntry,#app.hudPortrait #fanScores:not(.teamFans) .fanEntry { grid-template-columns:24px minmax(0,1fr); gap:0 3px; padding:3px; }
+  #app.hudPortrait .fanDigits,#app.hudPortrait .fanTeam .fanEntry .fanDigits { font-size:16px; }
+  #app.hudPortrait .fanTeam .fanTotal .fanDigits { font-size:16px; }
+}
+@media (max-height:360px) {
+  #app.hudLand { --button:min(78px,calc((100dvh - max(4px,env(safe-area-inset-top)) - max(4px,env(safe-area-inset-bottom)) - 68px)/2)); grid-template-columns:124px minmax(0,1fr) 176px; }
+  #app.hudLand #hud { max-height:calc(100% - 88px); }
+  #app.hudLand #itemDock { left:6px; right:auto; width:calc(100% - var(--button) - 20px); }
+  #app.hudLand #itemBar { gap:3px; justify-content:flex-start; }
+  #app.hudLand #itemBar .it { width:calc((100% - 3px)/2); }
+  #app.hudLand .fanEntry,#app.hudLand .fanTeam .fanEntry { min-height:30px; }
+  #app.hudLand .fanDigits,#app.hudLand .fanTeam .fanEntry .fanDigits { font-size:16px; }
+  #app.hudLand .fanTeam .fanTotal .fanDigits { font-size:18px; }
+}
+@media (max-height:280px) {
+  #app.hudLand #itemDock { top:46px; left:6px; right:auto; width:calc(100% - var(--button) - 20px); }
+  #app.hudLand #itemBar { gap:3px; justify-content:flex-start; }
+  #app.hudLand #itemBar .it { width:calc((100% - 3px)/2); }
+}
+
+/* 2026-12-14 ロケ地紹介(js/game/stage_intro.js)。紹介中は HUD を隠す(visibility なので盤面の大きさ・位置は変わらない) */
+#app.stageIntro #battleLeft, #app.stageIntro #battleRight, #app.stageIntro #landLeft, #app.stageIntro #landRight,
+#app.stageIntro #hud, #app.stageIntro #pad, #app.stageIntro #boardLocation, #app.stageIntro #itemNote { visibility:hidden!important; }
+#locIntro { position:absolute; left:0; right:0; top:7%; z-index:3; display:none; justify-content:center; pointer-events:none; }
+#locIntro span { display:inline-block; max-width:88%; padding:.32em .95em; border-radius:999px; background:rgba(12,16,30,.82); border:2px solid rgba(255,255,255,.85);
+  color:#fff; font-weight:800; font-size:clamp(18px, calc(var(--board-size,300px) * .075), 40px); line-height:1.25; text-align:center; letter-spacing:.04em;
+  text-shadow:0 2px 0 rgba(0,0,0,.55); box-shadow:0 6px 18px rgba(0,0,0,.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#locIntro.show { display:flex; animation:locIntroIn .35s ease-out both; }
+#locIntro.out { display:flex; animation:locIntroOut .3s ease-in both; }
+@keyframes locIntroIn { from { opacity:0; transform:translateY(-10px) scale(.96); } to { opacity:1; transform:none; } }
+@keyframes locIntroOut { from { opacity:1; } to { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { #locIntro.show, #locIntro.out { animation:none; } #locIntro.out { display:none; } }
+
+/* 2026-12-17 軽微UI一括改修① 終盤のシャッターを顔アイコンより上へ。
+   以前は .fanFace(z-index 3)とチーム戦の秘匿中の .fanTeam(z-index 3)がシャッター(#gShutter、z-index 2)より上にあり、
+   降りてきたシャッターの上に顔が残っていた。どちらもシャッターより下にして、降下中は覆われた部分だけ、閉じきったら全体を隠す。
+   シャッターの位置・時間・集計・数字を隠す処理(updateHUD・scoreHidden)は変えていない */
+#app #gauge .fanFace { z-index:1; }
+#app #gauge.secret .fanTeam { z-index:auto; }
+
+/* 2026-12-17 軽微UI一括改修② PC版の操作ボタンの文字を約1.5倍に(以前は 11px・固有技 12px)。
+   ボタンの直径は、左列(--pc-left)に 3 つ並ぶ範囲で大きくする(上限 64px は従来どおり。1280px 以上で 60〜64px)。
+   文字はボタンの直径に比例(64px で 17px)。左列の狭い画面(幅 800〜1100px 前後)はボタンが 44〜49px のままなので、文字は 13px 前後(約1.2倍)まで。
+   4 文字の表示(設置禁止・転がす8)は result.js で 2 行に分ける。リモコン(2 行・最大 4 文字)と固有技(最大 3 行)は収まる大きさにする */
+#app.hudPc #pcActions,#app.hudPc #pad { --button:clamp(44px,max(calc(2vw + 28px),calc((var(--pc-left,248px) - 50px) / 3)),64px); }
+#app.hudPc #fireBtn,#app.hudPc #parryBtn>span { font-size:clamp(13px,calc(var(--button) * .27),17px); line-height:1.08; white-space:pre; text-align:center; }
+#app.hudPc #parryBtn { gap:1px; } #app.hudPc #parryBtn>span { font-size:clamp(13px,calc(var(--button) * .25),16px); white-space:pre; }
+#app.hudPc .shieldIcon { width:calc(var(--button) * .22); height:calc(var(--button) * .245); }
+#app.hudPc #parryBtn.remote>span { font-size:clamp(11px,calc(var(--button) * .22),14px); white-space:pre-line; }
+#app.hudPc #skillBtn b { font-size:clamp(13px,calc(var(--button) * .25),16px); line-height:1.08; }
+#app.hudPc #skillBtn.full b { font-size:clamp(11px,calc(var(--button) * .215),14px); line-height:1; }
+#app.hudPc #pad { height:calc(var(--button) + 10px); }
+#app.hudPc #fireBtn.two { font-size:clamp(12px,calc(var(--button) * .25),16px); }
+/* キーの表記を縮めずにボタンの真下へそろえる(高さ 600px 以下の PC で固有技だけ 58px になる既存の指定はそのまま) */
+#app.hudPc #pcActionKeys kbd { flex:none; }
+
+/* 2026-12-17 軽微UI一括改修④ PC版の固有技カットインとタイマーの重なりを解消。
+   カットインの帯は盤面の幅で、入るときに左から(translateX(-100%))、消えるときに右へ(8%)動く。PC では盤面の左右に
+   タイマー・観客カードの列があるため、入り始めの帯が左列のタイマーの上を通っていた。帯を盤面の範囲で切り抜き、盤面の外に出さない。
+   表示時間・動き・目元の調整値(data/char_cutin.js)・発動処理は変えていない(スマホは対象外のため従来どおり) */
+#app.hudPc #skillCut { overflow:hidden; border-radius:10px 10px 0 0; }
+
+/* 2026-12-17 軽微UI一括改修⑤ リザルト画面の操作ボタンを拡大(以前は PC 高さ約35px・15px、スマホ縦 27px・13px、スマホ横 30px・14px)。
+   押しやすさのため高さ 44px 以上(PC 48px・スマホ横の低い画面 40px)。PC は盤面(--board-size)に合わせて文字と余白を決め、狭い盤面でも 1 行に収める。
+   ボタンの並び・色・勝敗の演出・キャラクター表示は変えていない。⑥「キャラ選択」→「対戦設定」は index.html(遷移先は従来どおり対戦設定画面) */
+#app.hudPc #banner .btns { gap:12px; padding:10px 6px 6px; }
+#app.hudPc #banner .btns button { min-height:48px; padding:8px clamp(14px,calc(var(--board-size,600px) * .028),26px); font-size:clamp(15px,calc(var(--board-size,600px) * .022),19px); border-radius:12px; }
+#app.hudPortrait #banner .btns { gap:8px; padding:8px 4px 4px; }
+#app.hudPortrait #banner .btns button { min-height:44px; padding:8px 14px; font-size:15px; border-radius:10px; }
+@media (max-width: 359px) { #app.hudPortrait #banner .btns { gap:5px; padding:8px 2px 4px; } #app.hudPortrait #banner .btns button { padding:8px 7px; font-size:14px; } }
+#app.hudLand #banner.res .btns,#app.hudLand #banner .btns { gap:10px; }
+#app.hudLand #banner.res .btns button,#app.hudLand #banner .btns button { min-height:44px; padding:8px 20px; font-size:16px; border-radius:10px; }
+@media (max-height: 360px) { #app.hudLand #banner.res .btns button,#app.hudLand #banner .btns button { min-height:40px; padding:6px 16px; font-size:15px; } }
+
+/* 2026-12-17 軽微UI一括改修⑦ リザルトで、勝者発表の約0.8秒後に操作ボタンが出ると、結果表示(上下中央寄せ)が約30px 上へずれていた
+   (Chrome でも同じ。全キャラ共通)。勝者発表(.res)からボタンの段の場所を見えないまま確保し、出たときに位置が変わらないようにする。
+   見えない間は押せない(visibility:hidden)。ボタンが出る時刻・フェード・遷移は変えていない */
+#banner.res .btns.off { display:flex !important; visibility:hidden; }
+@media (max-height: 600px) { #app.hudPc #pcActionKeys kbd:nth-child(3) { width:58px; } } /* 固有技ボタンが 58px になる低い PC 画面でも、キーの表記をボタンの真下へそろえる */
+/* 2026-12-19 配信コメント欄(試作。js/ui/stream_chat.js)。操作を奪わない(pointer-events:none)。新しいコメントを下に足し、古いものは上へ押し出す
+   同日の改修:文字を以前の 80% に縮めた(--sc-fs。以前は 12px／コンパクト 11px／PC のコンパクト 12px)。行数は js が高さから決める(収まらない行は出さない) */
+#streamChat { --sc-fs:9.6px; position:absolute; z-index:3; pointer-events:none; display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box; font-weight:700; color:#fff; }
+#streamChat.scHidden, #streamChat.scNoRoom { display:none; }
+#streamChat .scHead { flex:none; white-space:nowrap; font-size:8px; letter-spacing:.12em; opacity:.75; padding:0 2px 2px; }
+#streamChat .scHead::before { content:''; display:inline-block; width:5px; height:5px; border-radius:50%; background:#ff4d5e; margin-right:4px; vertical-align:1px; }
+#streamChat .scList { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; gap:2px; }
+#streamChat .scLine { flex:none; display:flex; gap:4px; align-items:baseline; line-height:1.25; font-size:var(--sc-fs); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; animation:scIn .22s ease-out both; }
+#app.calm #streamChat .scLine, #streamChat.scCalm .scLine { animation:none; }
+/* 2026-12-20 絵文字:ページの標準の字体(TricBIZUDGothic ほか。css/00_base_battle.css と同じ並び)の最後に、端末の標準の絵文字フォントを足す。絵文字のフォントは配らない(端末に無ければその端末の代わりの表示) */
+#streamChat { font-family:TricBIZUDGothic, system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; }
+@keyframes scIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+/* 2026-12-20 観客名の文字(.scUser)をやめ、丸い観客アイコンに(js の chatIconOf)。大きさは行の高さ(文字の 1.25 倍。line-height と同じ)で、行の高さを変えない。
+   画像は 1 枚のスプライトシート(64px の丸 25 列×5 行)。--ix・--iy は列・行の番号。読み込み前・読めないときは暗い丸だけ */
+#streamChat .scIcon { flex:none; align-self:center; width:1.25em; height:1.25em; border-radius:50%; background:#3a4258 url(../assets/audience_icons/audience_icons.webp) no-repeat;
+  background-size:2500% 500%; background-position:calc(var(--ix, 0) * 100% / 24) calc(var(--iy, 0) * 100% / 4); box-shadow:0 0 0 1px rgba(0,0,0,.35); }
+#streamChat .scText { overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.6); }
+/* 2026-12-20 指示書「コメント表示の調整」:通常コメントの文字色は白に統一(以前の場面ごとの色:撃破・HIT 黄・連続撃破 橙・パリィ／連鎖／味方 水色・自爆 緑・被弾／撃破された／相手が近い／相手の紹介 桃・残り 10 秒／優勢 金 をやめた)。
+   メンバーシップ加入者(js が暫定 10% で決める .scMember)だけ緑。文字の大きさ(撃破 1.08 倍・連続撃破 1.17 倍)は以前のまま */
+#streamChat .sc-k-ko .scText { font-size:1.08em; }
+#streamChat .sc-k-streak .scText { font-size:1.17em; }
+#streamChat .scMember .scText { color:#5ee88a; }
+/* 2026-12-20 スパチャ(js/ui/superchat.js):通常コメント 2 行ぶんの高さ。背景の色で種類を分ける。この行だけ押せる(通常コメントは操作を通したまま)。取ったら右下に小さな赤いハート */
+#streamChat .scSuper { position:relative; align-items:center; pointer-events:auto; cursor:pointer; touch-action:none; height:calc(var(--sc-fs) * 2.5 + 2px); box-sizing:border-box; padding:0 1.6em 0 4px; border-radius:5px;
+  color:#fff; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.45); -webkit-tap-highlight-color:transparent; }
+#streamChat .scSuper .scIcon { width:1.6em; height:1.6em; }
+#streamChat .scSBody { display:flex; flex-direction:column; min-width:0; line-height:1.25; }
+#streamChat .scSName, #streamChat .scSDesc { overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px rgba(0,0,0,.55); }
+#streamChat .scSName { font-weight:800; }
+#streamChat .scSDesc { font-weight:700; opacity:.95; }
+#streamChat .scs-reversal { background:#d32f2f; }   /* 一発逆転:赤 */
+#streamChat .scs-revive { background:#00897b; }     /* 起死回生:緑青 */
+#streamChat .scs-rise { background:#1e66d0; }       /* 七転八起:青 */
+#streamChat .scs-idol { background:#f2a900; color:#2a1a00; } /* 絶対偶像:金 */
+#streamChat .scs-idol .scSName, #streamChat .scs-idol .scSDesc { text-shadow:none; }
+#streamChat .scs-cyber { background:linear-gradient(90deg,#ff5a7a,#ffb23f,#ffe45c,#56e39f,#4fc3ff,#8f7bff,#ff6fd8); color:#fff; } /* 虹色 */
+#streamChat .scs-cyber .scSName, #streamChat .scs-cyber .scSDesc { text-shadow:0 1px 2px rgba(0,0,0,.8), 0 0 3px rgba(0,0,0,.6); }
+#streamChat .scSuper.scOff { filter:saturate(.35) brightness(.75); }   /* いま取れない(七転八起でダウン中でない など) */
+#streamChat .scSuper.scTaken { cursor:default; }
+#streamChat .scSuper.scNope { animation:scNope .3s ease-out; }
+@keyframes scNope { 0%,100% { transform:none; } 25% { transform:translateX(-3px); } 75% { transform:translateX(3px); } }
+#streamChat .scHeart { position:absolute; right:3px; bottom:2px; display:flex; align-items:center; justify-content:center; width:1.25em; height:1.25em; border-radius:50%;
+  background:#fff; color:#e8173b; font-size:var(--sc-fs); line-height:1; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
+/* 虹色スパチャの特別演出(約 2〜3 秒。js の scFreezeStart):暗転・カットイン(固有技のカットインと同じ目元の切り出し)・技名・効果。演出中の操作は受け取って捨てる */
+#scFreeze { position:absolute; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.72); pointer-events:auto; animation:scfDim var(--scfSec, 2.6s) linear both; }
+#scFreeze .scfBand { position:relative; width:100%; display:flex; align-items:center; gap:12px; padding:10px 16px; box-sizing:border-box;
+  background:linear-gradient(90deg,rgba(255,90,122,.92),rgba(255,178,63,.92),rgba(255,228,92,.92),rgba(86,227,159,.92),rgba(79,195,255,.92),rgba(143,123,255,.92),rgba(255,111,216,.92));
+  box-shadow:0 0 0 3px #fff, 0 10px 40px rgba(0,0,0,.6); animation:scfBand var(--scfSec, 2.6s) cubic-bezier(.2,.8,.2,1) both; }
+#scFreeze .scfEye { flex:none; width:min(42vw, 320px); aspect-ratio:3.2 / 1; height:auto; border-radius:8px; background:#1b2333 no-repeat; box-shadow:0 0 0 2px #fff; }
+#scFreeze .scfTxt { min-width:0; color:#fff; text-shadow:0 2px 4px rgba(0,0,0,.75), 0 0 8px rgba(0,0,0,.5); }
+#scFreeze .scfTag { font-size:clamp(11px, 1.6vw, 16px); font-weight:800; letter-spacing:.2em; }
+#scFreeze .scfName { font-size:clamp(26px, 6vw, 56px); font-weight:900; line-height:1.15; letter-spacing:.06em; }
+#scFreeze .scfDesc { font-size:clamp(12px, 2.2vw, 20px); font-weight:800; }
+@keyframes scfDim { 0% { opacity:0; } 8% { opacity:1; } 88% { opacity:1; } 100% { opacity:0; } }
+@keyframes scfBand { 0% { transform:translateX(-110%); } 14% { transform:none; } 86% { transform:none; } 100% { transform:translateX(110%); } }
+#app.calm #scFreeze, #app.calm #scFreeze .scfBand { animation:none; }
+#app.hudPortrait #scFreeze .scfBand { flex-direction:column; text-align:center; }
+#app.hudPortrait #scFreeze .scfEye { width:84vw; }
+/* 一時停止メニューの「スパチャを出す(開発用)」(開発用サーバーだけ js が足す) */
+#pauseDevSc { margin-top:16px; padding-top:10px; border-top:1px dashed #61748a; }
+#pauseDevSc .pdsTitle { color:#f6c85f; font-size:12px; font-weight:800; }
+#pauseDevSc .pdsBtns { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+#pauseDevSc .pdsBtns button { margin-top:6px; min-height:34px; font-size:12px; }
+/* 半透明型:盤面の右側に重ねる(右端から少し内側。下は「ロケ地」の表示を避ける) */
+#streamChat.sc-overlay { right:0; top:12%; bottom:26px; width:clamp(112px, 42%, 230px); padding:6px 8px 4px 14px; border-radius:0 10px 0 0;
+  background:linear-gradient(90deg, rgba(10,14,24,0) 0%, rgba(10,14,24,.38) 28%, rgba(10,14,24,.5) 100%); }
+/* 2026-12-20 半透明型の置き場所(js の chatSideBox):PC は応援ファン表示の下、スマホ横は盤面の右の余白。盤面には重ねない。PC は文字 12px(以前の大きさ) */
+#streamChat.sc-overlay.scSide { right:auto; bottom:auto; padding:6px 8px 4px; border-radius:10px; background:rgba(10,14,24,.5); }
+#app.hudPc #streamChat.sc-overlay, #streamChat.scPc.sc-overlay { --sc-fs:12px; }
+#app.hudPc #streamChat.sc-overlay .scHead, #streamChat.scPc.sc-overlay .scHead { font-size:10px; }
+/* コンパクト型:盤面の外の空き(位置と大きさは js が操作領域から決める) */
+#streamChat.sc-compact { --sc-fs:8.8px; padding:5px 8px; border-radius:10px; background:rgba(15,20,32,.72); border:1px solid rgba(255,255,255,.12); }
+#app.hudPc #streamChat.sc-compact, #streamChat.scPc.sc-compact { --sc-fs:9.6px; }
+/* 2026-12-20 待機コメント:読み込み中の画面(#bootMsg)が出ている間は、body の直下で同じ位置・大きさのまま #bootMsg より上に出す(js の chatOverBoot。位置は js が画面の座標で入れる) */
+#streamChat.scOverBoot { position:fixed !important; right:auto !important; bottom:auto !important; z-index:2147483647 !important; }
+/* 盤面が小さいとき(小さいスマホ縦など)は投稿者名を省いて本文を残す */
+/* 2026-12-20 以前はここで狭い画面の観客名(.scUser)を隠していた。アイコンは名前より狭いので、どの画面でも出す(指示書:PC・スマホ縦横・両方の型に適用) */
+/* 2026-12-20 ボタン配置タイプB(逆くの字。オプション「ボタン配置」、#app.padB は js/game/flow.js の applyBtnLayout):
+   左の列の上に固有技・下にパリィ、右の列の中ほどに花火。占める範囲・ボタンの大きさ・間隔はタイプA(2列×2段)と同じ。スマホ縦・横だけで、PC(hudPc)には効かない */
+#app.padB.hudPortrait #skillBtn { right:calc(12px + var(--button) + var(--button-gap)); bottom:calc(12px + var(--button) + var(--button-gap)); }
+#app.padB.hudPortrait #parryBtn { right:calc(12px + var(--button) + var(--button-gap)); bottom:12px; }
+#app.padB.hudPortrait #fireBtn { right:12px; bottom:calc(12px + (var(--button) + var(--button-gap)) / 2); }
+#app.padB.hudLand #skillBtn { right:calc(6px + var(--button) + var(--button-gap)); bottom:calc(12px + var(--button) + var(--button-gap)); }
+#app.padB.hudLand #parryBtn { right:calc(6px + var(--button) + var(--button-gap)); bottom:12px; }
+#app.padB.hudLand #fireBtn { right:6px; bottom:calc(12px + (var(--button) + var(--button-gap)) / 2); }
+/* ===== 2026-12-20 UI追加調整(指示書「UI追加調整」1. スマホ横画面のHUD調整)。docs/ui_adjust_v1.md =====
+   ・一時停止(#hudButtons)は左の列(#landLeft)のタイマーの右へ(js/ui/hud_layout.js)。タイマーの文字は残りの幅の中央
+   ・アイテム欄(#itemDock)は右の列の操作ボタンのすぐ上へ。配信コメント欄(半透明)は右の列のいちばん上から、アイテム欄(無いときは操作ボタン)の手前まで(js/ui/stream_chat.js の chatSideBox)
+   ・操作ボタンは少し小さく(93→76px、低い画面 78→66px)・間隔を広く(10→12px)。左右の列の幅は変えないので、盤面の大きさは変わらない。タイプA・Bとも同じ変数で並ぶ */
+#app.hudLand { --button:76px; --button-gap:12px; }
+#app.hudLand #landLeft #timeGauge { height:34px; }
+#app.hudLand #landLeft #mobileClockText { height:34px; line-height:34px; padding-right:38px; box-sizing:border-box; }
+#app.hudLand #landLeft #hudButtons { position:absolute; top:0; right:0; left:auto; z-index:6; display:flex; gap:4px; }
+#app.hudLand #landLeft .hbtn { width:34px; height:34px; }
+#app.hudLand #itemDock { top:auto; left:auto; right:6px; width:calc(var(--button) * 2 + var(--button-gap)); bottom:calc(12px + var(--button) * 2 + var(--button-gap) + 8px); }
+#app.hudLand #itemBar { justify-content:flex-end; }
+#app.hudLand .shieldIcon { width:24px; height:24px; }
+#app.hudLand .fireTitle,#app.hudLand #parryBtn { font-size:14px; }
+#app.hudLand .fireCount,#app.hudLand #skillBtn b { font-size:15px; }
+@media (max-height:360px) {
+  #app.hudLand { --button:min(66px,calc((100dvh - max(4px,env(safe-area-inset-top)) - max(4px,env(safe-area-inset-bottom)) - 80px)/2)); }
+  #app.hudLand #landLeft #timeGauge,#app.hudLand #landLeft #mobileClockText { height:30px; line-height:30px; font-size:20px; }
+  #app.hudLand #landLeft .hbtn { width:30px; height:30px; }
+  #app.hudLand #landLeft #mobileClockText { padding-right:34px; }
+  #app.hudLand .shieldIcon { width:20px; height:20px; }
+  #app.hudLand .fireTitle,#app.hudLand #parryBtn { font-size:12px; }
+  #app.hudLand .fireCount,#app.hudLand #skillBtn b { font-size:13px; }
+  #app.hudLand #itemBar .it { width:calc((100% - 3px)/2); }
+}
+/* 2026-12-20 UI追加調整 2. ファン人数欄:2対2 の自チームの枠を金で強調(枠の色は先頭キャラの推し色になったので、オレンジに代わる目印。js/ui/hud_layout.js) */
+#app .fanTeam.mine { border-color:#edca6b; box-shadow:inset 0 0 0 1px #e5c061,0 0 9px #ebc75e22; }
+#app .fanTeam { background:color-mix(in srgb,var(--tc) 10%,#182639); }
+/* スマホ横:CPU1〜3 の文字は表示せず顔アイコンのみ。自分(isMe)は顔アイコン横に「あなた」バッジを表示 */
+#app.hudLand .fanFace { display:grid; grid-column:1; grid-row:1; width:26px; height:26px; }
+#app.hudLand .fanLabel { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+#app.hudLand .fanEntry.isMe .fanLabel.fanYou { position:static; width:auto; height:auto; overflow:visible; clip:auto; grid-column:2; grid-row:1; justify-self:start; align-self:center; font-size:8.5px; padding:1px 5px; z-index:1; }
+@media (max-height:360px) { #app.hudLand .fanFace { width:24px; height:24px; } }
+
+/* 2026-12-21 リザルトの「アンケートにご協力ください」(ほかのボタンと同じ大きさ。シアンの枠で区別し、別のタブで開く印 ↗) */
+#banner .btns button.bnSurvey { background: #24304a; box-shadow: inset 0 0 0 2px rgba(0, 240, 255, .55); color: #dff9ff; }
+#banner .btns button.bnSurvey .tExt { font-size: .85em; opacity: .8; margin-left: 3px; }
