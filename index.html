@@ -3,136 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<!-- 2026-12-16 フォント再分割:ゲームの画面に出る文字(通常使う文字。tools/font_text.py で抽出)を各太さ1本にまとめ、初回ローディング中に先読みする。
-     稀な文字の *-other.<版>.woff2(2026-12-21 Ver.0.2.1 から regular-other.v021.woff2 など。通常使う文字も regular-common.v021.woff2)は先読みしない(通常のプレイでは使わない。tools/build_font_subsets.py --check で収録漏れを検査) -->
-<link rel="preload" href="assets/fonts/bizud/regular-common.v021.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/bizud/bold-common.v021.woff2" as="font" type="font/woff2" crossorigin>
 <title>tric crac（とりっくくらっく）</title>
-<!-- SNS(LINE・X・Discord など)で URL を共有したときのプレビュー。新方式 Ver.0.1.0 用の OGP 画像 ogp_v010.png を参照 -->
+<!-- v0.25 追加修正:SNS(LINE・X・Discord など)で URL を共有したときのプレビュー。画像だけは公開先に ogp.png を置く(ゲーム本体はこの HTML だけで動く) -->
 <meta name="robots" content="noindex, nofollow"><!-- v0.25 追加修正:検索エンジンに載せない(SNS の共有プレビューには影響しない) -->
-<meta name="description" content="花火と連鎖で応援ファンを争奪！90秒間の対戦アクションゲーム！ 個人制作の非公式ファンゲームです。">
+<meta name="description" content="花火で陣取り！90秒間の対戦アクションゲーム！ 個人制作の非公式ファンゲームです。">
 <meta property="og:title" content="tric crac（とりっくくらっく）">
-<meta property="og:description" content="花火と連鎖で応援ファンを争奪！90秒間の対戦アクションゲーム！ 個人制作の非公式ファンゲームです。">
+<meta property="og:description" content="花火で陣取り！90秒間の対戦アクションゲーム！ 個人制作の非公式ファンゲームです。">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://pokomaru-games.github.io/torikura/">
-<meta property="og:image" content="https://pokomaru-games.github.io/torikura/ogp_v010.png">
-<meta property="og:image:width" content="1731">
-<meta property="og:image:height" content="909">
-<meta property="og:image:alt" content="tric crac（とりっくくらっく）のOGP画像">
+<meta property="og:url" content="https://pokomaru800117-cpu.github.io/torikura/">
+<meta property="og:image" content="https://pokomaru800117-cpu.github.io/torikura/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="tric crac のタイトルロゴ">
 <meta property="og:site_name" content="tric crac">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="tric crac（とりっくくらっく）">
-<meta name="twitter:description" content="花火と連鎖で応援ファンを争奪！90秒間の対戦アクションゲーム！ 個人制作の非公式ファンゲームです。">
-<meta name="twitter:image" content="https://pokomaru-games.github.io/torikura/ogp_v010.png">
+<meta name="twitter:description" content="花火で陣取り！90秒間の対戦アクションゲーム！ 個人制作の非公式ファンゲームです。">
+<meta name="twitter:image" content="https://pokomaru800117-cpu.github.io/torikura/ogp.png">
 <!-- v0.36 読み込みの見張り(版ごとに変えない)。ここだけは外部ファイルにしない:css・js が読めなくても働くように -->
 <style id="bootCss">
   /* 読み込み中(tc-boot)と失敗(tc-fail)の間は、ゲームの画面を隠して #bootMsg だけを出す */
   html.tc-boot #app, html.tc-boot .stick, html.tc-boot .screen, html.tc-boot #lab { visibility: hidden !important; }
-  /* まだ表示しないHUDの文字で、共通文字フォントの通信を始めない。配置は変えない。 */
-  html.tc-boot #app, html.tc-boot #app * { font-family:system-ui,sans-serif!important; }
-  /* 2026-12-20 Ver.0.2.0 ローディング画面の刷新(指示書。Gemini 案A を参考):背景・ロゴ・花火・ネオン調のバー。HTML・CSS・インライン SVG だけ(画像・外部ファイルを使わない)。
-     起動(tc-boot)は「よみこみ中…／LOADING...」、対戦前(tc-loading)は「会場設営中…／ARENA SETUP...」。起動は進み具合が分からないので光が流れるバー、
-     対戦前は準備の済んだ割合(js/game/flow.js が --bm-p に 0〜1 を入れる)で伸ばし、光も流す。画面確認メニュー(開発用)は tc-pv-boot・tc-pv-arena で同じ画面を出す */
-  #bootMsg { display: none; position: fixed; inset: 0; z-index: 2147483647; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 3.2vh, 30px); padding: 24px; box-sizing: border-box; overflow: hidden;
-    background: radial-gradient(120% 70% at 0% 0%, rgba(0, 170, 190, .42), transparent 60%), radial-gradient(120% 70% at 100% 100%, rgba(200, 20, 110, .45), transparent 60%), #0b1122;
-    color: #eef1f8; font: 700 18px/1.6 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif; text-align: center; }
-  #bootMsg .bmLogo { display: flex; flex-direction: column; align-items: center; line-height: 1; }
-  #bootMsg .bmLogo svg { width: min(74vw, 46vh, 420px); height: auto; overflow: visible; }
-  #bootMsg .bmKana { margin-top: .1em; font-size: clamp(18px, min(6vw, 4.2vh), 32px); letter-spacing: .08em; text-shadow: 0 0 10px rgba(255, 255, 255, .35); }
-  #bootMsg .bmFw { width: min(40vw, 22vh, 190px); height: auto; overflow: visible; }
-  #bootMsg .bmFw .r { transform-box: fill-box; transform-origin: center; animation: bmRay 1.6s ease-out infinite; }
-  #bootMsg .bmFw .s { animation: bmTw 1.6s ease-in-out infinite; }
-  #bootMsg .bmFw .d2 { animation-delay: .4s; } #bootMsg .bmFw .d3 { animation-delay: .8s; } #bootMsg .bmFw .d4 { animation-delay: 1.2s; }
-  #bootMsg .bmText { display: flex; flex-direction: column; align-items: center; min-height: 3.2em; }
-  #bootMsg .bmJa { font-size: clamp(20px, min(6.4vw, 4.4vh), 30px); letter-spacing: .06em; }
-  #bootMsg .bmEn { font-size: clamp(12px, min(3.6vw, 2.6vh), 16px); font-weight: 600; font-style: normal; letter-spacing: .12em; color: #8fb3c8; }
-  #bootMsg .bmBar { position: relative; width: min(76vw, 420px); height: 22px; border-radius: 999px; padding: 4px; box-sizing: border-box;
-    background: linear-gradient(90deg, #00e5ff, #ff2d8a) border-box; box-shadow: 0 0 12px rgba(0, 229, 255, .55), 0 0 16px rgba(255, 45, 138, .45); }
-  #bootMsg .bmBar::before { content: ''; position: absolute; inset: 2px; border-radius: inherit; background: #1a2238; }
-  #bootMsg .bmBar i { position: absolute; left: 5px; top: 5px; bottom: 5px; border-radius: 999px; overflow: hidden;
-    width: calc((100% - 10px) * var(--bm-p, 1)); background: linear-gradient(90deg, #12e6ff, #9c7bff 60%, #ff3a96); box-shadow: 0 0 8px rgba(255, 255, 255, .25); transition: width .25s ease-out; }
-  #bootMsg .bmBar i::after { content: ''; position: absolute; top: 0; bottom: 0; width: 38%; left: -40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent); animation: bmFlow 1.4s linear infinite; }
-  /* 進み具合が分からないとき(起動):光の帯だけが流れる */
-  #bootMsg.bmIndet .bmBar i, html.tc-boot #bootMsg .bmBar i, html.tc-pv-boot #bootMsg .bmBar i { width: calc(100% - 10px); background: linear-gradient(90deg, rgba(18, 230, 255, .18), rgba(255, 58, 150, .18)); }
-  #bootMsg.bmIndet .bmBar i::after, html.tc-boot #bootMsg .bmBar i::after, html.tc-pv-boot #bootMsg .bmBar i::after { width: 45%; background: linear-gradient(90deg, transparent, #12e6ff 35%, #ff3a96 75%, transparent); }
-  html.tc-fail #bootMsg .bmBar, html.tc-fail #bootMsg .bmFw { display: none; }
-  @media (orientation: landscape) and (max-height: 520px) {
-    #bootMsg { gap: 2vh; padding: 10px; }
-    #bootMsg .bmLogo svg { width: min(42vw, 64vh, 300px); } #bootMsg .bmKana { font-size: clamp(14px, 5vh, 22px); } #bootMsg .bmFw { width: min(18vw, 24vh, 110px); } #bootMsg .bmBar { height: 18px; }
-  }
-  @media (prefers-reduced-motion: reduce) { #bootMsg .bmFw .r, #bootMsg .bmFw .s, #bootMsg .bmBar i::after { animation-duration: 3.2s; } }
-  @keyframes bmRay { 0% { transform: scale(.55); opacity: 0; } 25% { opacity: 1; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1.12); opacity: 0; } }
-  @keyframes bmTw { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-  @keyframes bmFlow { to { left: 102%; } }
-  /* 文言:起動(と起動の失敗)は「よみこみ中」、対戦前は「会場設営中」 */
-  #bootMsg .bmJa, #bootMsg .bmEn { display: none; }
-  #bootMsg .bmBoot, html.tc-loading:not(.tc-boot) #bootMsg .bmArena, html.tc-pv-arena #bootMsg .bmArena { display: block; }
-  html.tc-loading:not(.tc-boot) #bootMsg .bmBoot, html.tc-pv-arena #bootMsg .bmBoot { display: none; }
-  html.tc-pv-boot #bootMsg, html.tc-pv-arena #bootMsg { display: flex; cursor: pointer; }
-  html.tc-boot #bootMsg, html.tc-loading #bootMsg { display: flex; }
-  #bootMsg .bmNormal, #bootMsg .bmSlow, #bootMsg .bmFail { display: none; }
-  #bootRetry { display: none; padding: 10px 22px; border: 2px solid #00f0ff; border-radius: 12px; background: #16244b; color: #eef1f8; font: inherit; font-size: 16px; cursor: pointer; }
-  html.tc-fail #bootRetry { display: inline-block; }
+  #bootMsg { display: none; position: fixed; inset: 0; z-index: 2147483647; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;
+    background: #1b1f2a; color: #eef1f8; font: 700 18px/1.6 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif; text-align: center; }
+  html.tc-boot #bootMsg { display: flex; }
+  #bootMsg span { display: none; }
   /* ふつうは「よみこみ中…」。8 秒たっても終わらなければ「時間がかかっています」に替える(js が動かなくても CSS だけで替わる) */
-  html.tc-boot:not(.tc-fail) #bootMsg .bmNormal, html.tc-loading #bootMsg .bmNormal { display: block; }
-  html.tc-pv-boot #bootMsg .bmNormal, html.tc-pv-arena #bootMsg .bmNormal { display: block; }
-  /* 起動・対戦前の準備が 8 秒たっても終わらなければ、文言を「時間がかかっています」に替える(js が動かなくても CSS だけで替わる) */
-  html.tc-boot:not(.tc-fail) #bootMsg .bmNormal, html.tc-loading #bootMsg .bmNormal { animation: tcBootHide 0s linear 8s forwards; } /* 8 秒で「時間がかかっています」に入れ替える(前と同じ) */
-  html.tc-boot:not(.tc-fail) #bootMsg .bmSlow, html.tc-loading #bootMsg .bmSlow { display: block; font-size: 14px; font-weight: 600; color: #ffd27a; position: absolute; visibility: hidden; animation: tcBootShow 0s linear 8s forwards; }
-  html.tc-fail #bootMsg .bmFail { display: block; font-size: 16px; }
-  html.tc-fail #bootMsg .bmNormal { display: none; }
-  /* 開発環境だけの最低表示(tc-hold)は 2026-12-20 Ver.0.2.0 の指示書で撤廃した(__tcBoot.minShowMs は常に 0。下の CSS は残っている印のための保険) */
-  html.tc-hold #bootMsg { display: flex; }
-  html.tc-hold:not(.tc-boot):not(.tc-loading) #bootMsg .bmNormal { display: block; }
-  /* 2026-12-21 オープニング(指示書「オープニング演出・操作初期値変更」):起動のたびに、初回ローディングの画面の代わりにストーリーを流す。
-     黒い宇宙に金色の文字が、画面の下から奥へ流れる(rotateX の面の上で文字を送る)。無音。注意書き 3.8 秒(--op-notice。うち表示 約 3 秒)のあとストーリー 36 秒(#opText の var(--op-dur, 36s))。読み込みは裏で進める(この演出は待たせない)。
-     読み込み中は右下に NOW LOADING...、読み込みが済んだら SKIP ▶▶(html.tc-op-ready)。流し終わっても読み込み中なら待ち、済んだらタイトルへ。
-     失敗(tc-fail)は従来の失敗画面(#bootMsg)を出す。文字は端末の字体(ゲームの字体を起動中に取りに行かない)。
-     画面全体のタッチでは飛ばさない(入力は下の見張りが SKIP 以外止める)。裏へ回ると止め、戻ると続きから(tc-op-paused) */
-  #opening { display: none; position: fixed; inset: 0; z-index: 2147483646; overflow: hidden; background: #000; color: #ffd667;
-    --op-fs: clamp(15px, min(4.6vw, 5vh), 40px); font-size: var(--op-fs);
-    font-family: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", "Noto Serif CJK JP", serif; transition: opacity .45s ease-out; }
-  html.tc-opening #opening { display: block; }
-  html.tc-opening.tc-op-out #opening { opacity: 0; }
-  html.tc-fail #opening { display: none !important; }
-  html.tc-opening:not(.tc-fail) #bootMsg { display: none; }
-  #opening .opStars, #opening .opStars2 { position: absolute; inset: 0; pointer-events: none;
-    background-image: radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 33% 72%, #fff 50%, transparent 52%), radial-gradient(1.6px 1.6px at 58% 8%, #fff8d8 50%, transparent 52%),
-      radial-gradient(1px 1px at 78% 44%, #fff 50%, transparent 52%), radial-gradient(1.3px 1.3px at 91% 86%, #dfe8ff 50%, transparent 52%), radial-gradient(1px 1px at 46% 39%, #fff 50%, transparent 52%),
-      radial-gradient(1px 1px at 5% 63%, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 68% 94%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 24% 95%, #cfe0ff 50%, transparent 52%);
-    background-size: 230px 230px; opacity: .85; }
-  #opening .opStars2 { background-size: 370px 310px; background-position: 90px 40px; opacity: .55; animation: opTw 4.8s ease-in-out infinite alternate; }
-  #opening .opGlow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70% 45% at 50% 108%, rgba(255, 190, 70, .16), transparent 70%), radial-gradient(40% 30% at 82% 12%, rgba(90, 110, 255, .10), transparent 70%); }
-  #opening .opPlane { position: absolute; inset: 0; perspective: 52vh; perspective-origin: 50% 18%; }
-  #opening .opCrawl { position: absolute; left: 50%; bottom: -6vh; width: min(94vw, 26em); height: 165vh; transform: translateX(-50%) rotateX(27deg); transform-origin: 50% 100%; overflow: hidden;
-    -webkit-mask-image: linear-gradient(to top, #000 50%, transparent 90%); mask-image: linear-gradient(to top, #000 50%, transparent 90%); }
-  #opText { position: absolute; left: 0; right: 0; top: 100%; text-align: center; font-weight: 700; line-height: 1.62; letter-spacing: .04em; text-wrap: balance; line-break: strict; word-break: auto-phrase; /* 縦画面で長い行が折り返すとき、文節で折る(対応ブラウザだけ) */
-    color: #ffd667; text-shadow: 0 0 .35em rgba(255, 170, 40, .55), 0 0 1px #7a4b00; animation: opCrawl var(--op-dur, 36s) linear var(--op-notice, 3.8s) forwards; will-change: transform; }
-  #opText p { margin: 0 0 1.25em; }
-  #opText .opYear { font-size: 1.18em; letter-spacing: .12em; }
-  #opText .opCall { font-size: 1.08em; color: #fff1b8; }
-  #opText .opTitle { font-size: 1.5em; line-height: 1.3; color: #fff4c4; margin: .35em 0; display: block; text-shadow: 0 0 .4em rgba(255, 190, 60, .8), 0 0 1px #7a4b00; }
-  /* 2026-12-21 オープニング注意書き(追加の指示書「オープニング注意書きの追加」):ストーリーの前に黒い背景・白い文字・中央揃えで約 3 秒出し、
-     消えてからストーリーを流す(ストーリーは注意書きの時間 --op-notice だけ遅れて始まる)。表示中も読み込みは進む。裏へ回ると一緒に止まる */
-  #opNotice { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; background: #000; color: #fff;
-    text-align: center; font: 600 clamp(12px, min(3.3vw, 4.6vh), 22px)/1.9 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; letter-spacing: .02em;
-    word-break: auto-phrase; pointer-events: none; animation: opNotice var(--op-notice, 3.8s) linear forwards; }
-  #opNotice p { margin: 0; max-width: 100%; }
-  @keyframes opNotice { 0% { opacity: 0; } 8% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
-  @keyframes opCrawl { to { transform: translateY(calc(-100% - 165vh)); } }
-  @keyframes opTw { from { opacity: .25; } to { opacity: .7; } }
-  @keyframes opBlink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-  #opening .opLoad, #opSkip { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
-    font: 700 clamp(13px, min(3.6vw, 3.4vh), 18px)/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .16em; color: #ffd667; }
-  #opening .opLoad { animation: opBlink 1.4s ease-in-out infinite; text-shadow: 0 0 6px rgba(255, 170, 40, .6); pointer-events: none; }
-  #opSkip { display: none; align-items: center; justify-content: center; min-width: 112px; min-height: 44px; padding: 0 16px; box-sizing: border-box; border: 2px solid #e6b94a; border-radius: 999px;
-    background: rgba(20, 14, 0, .55); cursor: pointer; box-shadow: 0 0 10px rgba(255, 180, 50, .35); -webkit-tap-highlight-color: transparent; }
-  #opSkip:focus-visible { outline: 3px solid #fff4c4; outline-offset: 3px; }
-  html.tc-op-ready #opening .opLoad { display: none; }
-  html.tc-op-ready.tc-op-told #opSkip { display: inline-flex; } /* SKIP は読み込みが済み、注意書きが消えてから(注意書きは飛ばさない) */
-  #opening .opLoad { z-index: 2; } /* NOW LOADING... は注意書きの上にも出す */
-  html.tc-op-paused #opening, html.tc-op-paused #opening * { animation-play-state: paused !important; }
+  html.tc-boot:not(.tc-fail) #bootMsg .bmNormal { display: inline; animation: tcBootHide 0s linear 8s forwards; }
+  html.tc-boot:not(.tc-fail) #bootMsg .bmSlow { display: inline; position: absolute; visibility: hidden; animation: tcBootShow 0s linear 8s forwards; }
+  html.tc-fail #bootMsg .bmFail { display: inline; }
   @keyframes tcBootHide { to { visibility: hidden; } }
   @keyframes tcBootShow { to { visibility: visible; position: static; } }
 </style>
@@ -141,188 +41,28 @@
 // js/main.js は初期化しない(ゲームを始めない)。初期化が終わるまでは、画面への操作(キー・タッチ・クリック)をゲームに渡さない。
 (function () {
   'use strict';
-  var now0 = Date.now(), root = document.documentElement;
-  // 初回依存JSの応答停止を DOMContentLoaded 以前でも検出する（既定 20 秒。正常な 8〜10.5 秒の低速読み込みと区別）
-  var stallMs = 20000;
-  try {
-    var qm = /[?&]__bootTimeout=(\d+)/.exec(location.search);
-    if (qm) stallMs = Math.max(1000, Math.min(60000, parseInt(qm[1], 10) || 20000));
-  } catch (_) {}
-  var B = window.__tcBoot = {
-    ready: false, failed: false, inited: false, retrying: false, state: 'loading', errors: [], history: [],
-    diag: { startedAt: now0, domReadyAt: null, failedAt: null, timeoutMs: stallMs, reason: '', stalled: [] }
-  };
-  // 開発環境(この開発用サーバー:ポート 8776 で、この PC か自宅 LAN のアドレス)の見分け。公開版(GitHub Pages など。ポート・ホストが違う)では false。
-  // 2026-12-20 Ver.0.2.0 の指示書で「開発環境だけ読み込み中の画面を最低 5 秒(B.minShowMs)」を撤廃した。minShowMs は常に 0(holdUntil はすぐ終わる)。
-  // テストが URL に付ける __noMinLoad=1 は、今は何もしない(付いていても害は無い)。
-  B.isDevHost = function (host, port) { return String(port) === '8776' && /^(127\.0\.0\.1|localhost|\[::1\]|192\.168\.\d{1,3}\.\d{1,3})$/.test(String(host)); };
-  B.minShowMs = 0; B.holding = false;
-  // 読み込み中の画面を、始まり(startedAt。Date.now())から最低 B.minShowMs 出す。足りない分だけ tc-hold で残し、操作もゲームに渡さない
-  B.holdUntil = function (startedAt, done) {
-    var rest = B.minShowMs ? startedAt + B.minShowMs - Date.now() : 0;
-    if (rest <= 0) { if (done) done(); return 0; }
-    B.holding = true; root.classList.add('tc-hold'); mark('hold', String(rest));
-    setTimeout(function () { B.holding = false; root.classList.remove('tc-hold'); mark('shown'); if (done) done(); }, rest);
-    return rest;
-  };
-  var mark = function (st, detail) {
-    B.state = st;
-    B.history.push({ state: st, at: Date.now() - now0, detail: detail || '' });
-  };
-  mark('loading');
+  var B = window.__tcBoot = { ready: false, failed: false, errors: [] }, root = document.documentElement;
   root.classList.add('tc-boot');
-  // 2026-12-21 オープニング(上の bootCss の #opening)。起動のたびに流す。自動テスト用のブラウザ(navigator.webdriver、またはヘッドレス Chrome の HeadlessChrome。既存の自動テスト・公開前起動検査)では省く
-  // (起動直後のタイトルを操作・撮影するテストが多いため)。URL の __opening=1 で強制的に流し、__noOpening=1 で省く(確認用)。
-  // B.opening の間は、下の見張りが SKIP ボタン以外の入力を止める(タイトルへ入力を通さない)。タイトル画面(main.js の showScreen('title'))は裏で用意され、閉じると見える。
-  var opQ = location.search;
-  var opAuto = !!navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent || '');
-  B.opening = !/[?&]__noOpening=1/.test(opQ) && (!opAuto || /[?&]__opening=1/.test(opQ));
-  B.op = { told: false, ended: false, closing: false, by: '', toldAt: null, endedAt: null, closedAt: null };
-  if (B.opening) { root.classList.add('tc-opening'); mark('opening'); }
-  // 確認用:__opDur=<秒>(1〜60)で流す時間を変える(流し終わりの確認を短くするため。ふだんは CSS の 36 秒)
-  try { var od = /[?&]__opDur=(\d+(?:\.\d+)?)/.exec(opQ); if (od) root.style.setProperty('--op-dur', Math.max(1, Math.min(60, parseFloat(od[1]))) + 's'); } catch (_) {}
-  // 閉じる:流し終わり(end)か SKIP(skip)。読み込みが済んでいないとき・失敗したときは閉じない(流し終わりは読み込みを待つ)。二度目以降は何もしない
-  B.opClose = function (by) {
-    if (!B.opening || B.op.closing || !B.ready || B.failed || !B.op.told) return false;
-    B.op.closing = true; B.op.by = by; mark('openingClose', by);
-    root.classList.add('tc-op-out');
-    try { var a = document.activeElement; if (a && a.id === 'opSkip' && a.blur) a.blur(); } catch (_) {}
-    setTimeout(function () {
-      B.opening = false; B.op.closedAt = Date.now() - now0;
-      root.classList.remove('tc-opening', 'tc-op-out', 'tc-op-ready', 'tc-op-told', 'tc-op-paused');
-      try { if (typeof titleFxSync === 'function') titleFxSync(); } catch (_) {}
-      // 演出の間は止めていたタイトル BGM を、従来の制御どおりに(音が使える状態なら鳴らし、まだなら最初の操作で鳴る)
-      try { if (typeof bgmRestoreCurrent === 'function' && typeof audioCanRun === 'function' && audioCanRun()) bgmRestoreCurrent(); } catch (_) {}
-    }, 450);
-    return true;
-  };
-  addEventListener('animationend', function (e) {
-    if (e.target && e.target.id === 'opNotice' && !B.op.told) { B.op.told = true; B.op.toldAt = Date.now() - now0; root.classList.add('tc-op-told'); mark('openingNotice'); return; }
-    if (!e.target || e.target.id !== 'opText' || B.op.ended) return;
-    B.op.ended = true; B.op.endedAt = Date.now() - now0; mark('openingEnd');
-    B.opClose('end');
-  }, true);
-  // 裏へ回ったら止め、戻ったら続きから(下の見張りより先に登録する:見張りは読み込みが済むまで visibilitychange を止めるため)
-  addEventListener('visibilitychange', function () { if (B.opening) root.classList.toggle('tc-op-paused', !!document.hidden); }, true);
-  if (B.opening && document.hidden) root.classList.add('tc-op-paused');
-  var slowTimer = 0, stallTimer = 0;
-  var stopTimers = function () {
-    if (slowTimer) { clearTimeout(slowTimer); slowTimer = 0; }
-    if (stallTimer) { clearTimeout(stallTimer); stallTimer = 0; }
-  };
-  var findStalled = function () {
-    var done = {};
-    try {
-      var ents = performance.getEntriesByType('resource') || [];
-      for (var i = 0; i < ents.length; i++) if (ents[i].responseEnd > 0) done[ents[i].name] = true;
-    } catch (_) {}
-    var out = [];
-    try {
-      var nodes = document.querySelectorAll('script[src], link[rel~="stylesheet"][href]');
-      for (var j = 0; j < nodes.length; j++) {
-        var el = nodes[j], raw = el.getAttribute('src') || el.getAttribute('href') || '';
-        var full = el.src || el.href || raw;
-        if (raw && !done[full]) out.push(raw);
-      }
-    } catch (_) {}
-    return out;
-  };
   B.fail = function (why) {
     if (B.ready) return;
-    stopTimers();
-    B.failed = true;
-    var msg = String(why && why.message || why);
-    B.errors.push(msg);
-    if (!B.diag.failedAt) B.diag.failedAt = Date.now() - now0;
-    if (!B.diag.reason) B.diag.reason = msg;
-    mark('failed', msg);
-    root.classList.add('tc-fail');
-    B.opening = false; // オープニングをやめ、従来の失敗画面(#bootMsg)を出す
-  };
-  B.beginInit = function () {
-    if (B.failed || B.inited || B.ready) return false;
-    B.inited = true;
-    mark('inited');
-    return true;
-  };
-  B.retry = function () {
-    if (B.retrying) return;
-    B.retrying = true;
-    mark('retrying');
-    try { window.stop(); } catch (_) {}
-    location.reload();
-  };
-  slowTimer = setTimeout(function () { if (!B.ready && !B.failed) mark('slow'); }, 8000);
-  stallTimer = setTimeout(function () {
-    if (B.ready || B.inited || B.failed) return;
-    var st = findStalled();
-    B.diag.stalled = st;
-    B.fail('読み込みが応答しません（タイムアウト）' + (st.length ? ': ' + st.slice(0, 3).join(', ') : ''));
-  }, stallMs);
-  // 2026-12-16 初回ローディング中に、通常使う文字(各太さ *-common.woff2)を読み込んでおく。
-  // 以前はタイトル用だけを読み、画面共通の文字群はモード選択で初めて文字が出たときに取得していたため、iPhone Safari の初回だけ代替フォントが一瞬出た。
-  // 同日の再分割でタイトル用と画面共通を「通常使う文字」1本にまとめた。「あそぶ」はその見本(この文字群を読ませるため)。
-  // 読み込みが終わるか失敗したら、すぐに起動を終える。届かないときも FONT_WAIT_MAX_MS で打ち切って起動する(フォントの失敗で起動・画面遷移を止めない)。
-  var FONT_SAMPLE = 'あそぶ', FONT_WAIT_MAX_MS = 3000, fontWait = null;
-  B.loadFonts = function () {
-    if (fontWait || !document.fonts || !document.fonts.load) return fontWait;
-    fontWait = Promise.all([400, 700].map(function (weight) {
-      return document.fonts.load(weight + ' 16px TricBIZUDGothic', FONT_SAMPLE).catch(function () {});
-    }));
-    return fontWait;
+    B.failed = true; B.errors.push(String(why && why.message || why)); root.classList.add('tc-fail');
   };
   B.done = function () {
-    if (B.failed || B.ready) return false;
-    stopTimers();
-    B.inited = true;
-    var t0 = Date.now(), timer = 0;
-    var finish = function (why) {
-      if (B.ready || B.failed) return;
-      clearTimeout(timer); B.fontWait = { ms: Date.now() - t0, end: why };
-      B.ready = true; mark('ready', why); root.classList.remove('tc-boot');
-      if (B.opening) { root.classList.add('tc-op-ready'); if (B.op.ended) B.opClose('end'); } // オープニング:SKIP を出す。流し終わって待っていたらタイトルへ
-      B.holdUntil(now0); // minShowMs は 0(2026-12-20 撤廃)なので、すぐ終わる
-    };
-    var wait = null;
-    try { wait = B.loadFonts(); } catch (e) { wait = null; }
-    if (!wait) { finish('none'); return true; }
-    timer = setTimeout(function () { finish('timeout'); }, FONT_WAIT_MAX_MS);
-    wait.then(function () { finish('loaded'); }, function () { finish('error'); });
-    return true;
+    if (B.failed) return false;
+    B.ready = true; root.classList.remove('tc-boot'); return true;
   };
-  // CSS読了時(@font-face が分かった時点)に、上の文字群の読み込みを始める。
-  addEventListener('load', function(e) {
-    if (!e.target || e.target.id !== 'baseStyle') return;
-    try { B.loadFonts(); } catch (err) {}
-  }, true);
   addEventListener('error', function (e) {
     var t = e.target;
     if (t && t !== window && (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && /stylesheet/i.test(t.rel)))) B.fail('読み込めないファイル: ' + (t.getAttribute('src') || t.getAttribute('href')));
     else if (t === window || !t || !t.tagName) B.fail('例外: ' + (e.message || '') + ' (' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ')');
   }, true);
   ['keydown', 'keyup', 'keypress', 'pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchmove', 'touchend', 'wheel', 'contextmenu'].forEach(function (type) {
-    addEventListener(type, function (e) {
-      if (!B.ready || B.holding || B.opening) {
-        if (B.failed && e.target && e.target.closest && e.target.closest('#bootRetry')) {
-          if (type === 'click') B.retry();
-          return;
-        }
-        // オープニングの SKIP:読み込みが済んでから押せる。押した操作はタイトルへ渡さない(click だけで閉じる。押し下げ・離しも止める)
-        if (B.opening && type === 'click' && e.target && e.target.closest && e.target.closest('#opSkip') && B.opClose('skip')) {
-          // 2026-12-21 SKIP の押下で音を解禁し、タイトルへ移るのと同時にタイトル BGM を始める(押下のイベントの中で行う。二重再生は bgmSetLoop が防ぐ。
-          // ミュート・音量は従来の設定どおり。失敗しても閉じるのは止めない)。自然終了は従来どおり(音が使えなければ最初の操作で鳴る)
-          try { if (typeof window.__tcAudioGesture === 'function') window.__tcAudioGesture(e); } catch (_) {}
-          try { if (typeof audioCanRun === 'function' && audioCanRun() && typeof bgmRestoreCurrent === 'function') bgmRestoreCurrent(); } catch (_) {}
-        }
-        e.stopImmediatePropagation();
-      }
-    }, { capture: true, passive: true });
+    addEventListener(type, function (e) { if (!B.ready) e.stopImmediatePropagation(); }, { capture: true, passive: true });
   });
   // js/main.js が実行されなかった(参照が無い・途中で止まった など)ときも、失敗として案内する。
   // 外部の js はすべて同期読み込みなので、DOMContentLoaded の時点で main は終わっているはず。余裕を見て 3 秒待つ
   addEventListener('DOMContentLoaded', function () {
-    B.diag.domReadyAt = Date.now() - now0;
-    setTimeout(function () { if (!B.ready && !B.inited && !B.failed) B.fail('初期化が行われなかった(js/main.js が実行されていない)'); }, 3000);
+    setTimeout(function () { if (!B.ready && !B.failed) B.fail('初期化が行われなかった(js/main.js が実行されていない)'); }, 3000);
   });
   // 初期化が終わるまで(失敗したあとも)は、画面の出入り(フォーカス・表示切り替え・大きさの変化)もゲームに渡さない
   // (先に読めたファイルの処理でループが動き出さないように。main が実行されないときは、失敗と分かるまでの間も止める)
@@ -331,176 +71,58 @@
   });
 })();
 </script>
-<link id="baseStyle" rel="stylesheet" href="css/00_base_battle.5aa85c92d4.css">
-<!-- 2026-12-17 UIデザイン統一 第一弾:共通UI規格(色・寸法の変数と tc- の部品) -->
-<link rel="stylesheet" href="css/01_ui_kit.29fc231ee9.css">
-<link rel="stylesheet" href="css/10_title.7995bbd9f2.css">
-<link rel="stylesheet" href="css/20_menu_common.2f0141ccf0.css">
-<link rel="stylesheet" href="css/30_mode.bd1d45a7fd.css">
-<link rel="stylesheet" href="css/40_howto.3b009f4dd3.css">
-<link rel="stylesheet" href="css/50_select.ff7d08f9ff.css">
-<link rel="stylesheet" href="css/60_setup.83bf70cdbd.css">
-<link rel="stylesheet" href="css/70_settings_stage.d13636d9f6.css">
-<link rel="stylesheet" href="css/71_soundtrack.e2ec71f6ef.css">
-<link rel="stylesheet" href="css/72_keyconfig.a2e396755a.css">
-<link rel="stylesheet" href="css/80_misc.03a09d02fc.css">
-<link rel="stylesheet" href="css/05_battle_hud.72fb242424.css">
+<link rel="stylesheet" href="css/00_base_battle.6cf1948054.css">
+<link rel="stylesheet" href="css/10_title.e4c17eceb6.css">
+<link rel="stylesheet" href="css/20_menu_common.9026ad7bcd.css">
+<link rel="stylesheet" href="css/30_mode.9e90145f46.css">
+<link rel="stylesheet" href="css/40_howto.84ae5d8aec.css">
+<link rel="stylesheet" href="css/50_select.ba905253ec.css">
+<link rel="stylesheet" href="css/60_setup.0db5da41f7.css">
+<link rel="stylesheet" href="css/70_settings_stage.6a2c9a71c8.css">
+<link rel="stylesheet" href="css/80_misc.bee15c1fb0.css">
 </head>
 <body>
-<!-- 2026-12-20 Ver.0.2.0 ローディング画面(起動・対戦前で共通。文言は html の tc-boot・tc-loading で切り替え。CSS は上の bootCss) -->
-<div id="bootMsg" role="status" aria-live="polite"><div class="bmLogo" aria-hidden="true"><svg viewBox="0 0 400 104"><defs><linearGradient id="bmLg" x1="0" x2="1"><stop offset="0" stop-color="#18e9ff"/><stop offset=".5" stop-color="#9c7bff"/><stop offset="1" stop-color="#ff2d8a"/></linearGradient><filter id="bmGlow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g transform="translate(118 14)" stroke-linecap="round" stroke-width="2.4"><path d="M0-11V-4M0 4V11M-11 0H-4M4 0H11M-8-8L-4-4M4 4L8 8M-8 8L-4 4M4-4L8-8" stroke="#18e9ff"/><circle r="3" fill="#fff"/></g><text x="200" y="88" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI','Hiragino Sans',sans-serif" font-weight="900" font-size="82" letter-spacing="-1" fill="#fff" stroke="url(#bmLg)" stroke-width="5" paint-order="stroke" filter="url(#bmGlow)">TricCrac</text></svg><div class="bmKana">とりっくくらっく</div></div><svg class="bmFw" viewBox="-100 -100 200 200" aria-hidden="true" stroke-linecap="round" stroke-width="7" fill="none"><g class="r"><path d="M0-50V-88M0 50V88M-50 0H-88M50 0H88" stroke="#ff2d8a"/></g><g class="r d2"><path d="M35-35L62-62M-35 35L-62 62M-35-35L-62-62M35 35L62 62" stroke="#18e9ff"/></g><g class="r d3" stroke-width="5"><path d="M19-46L27-66M-19 46L-27 66M46 19L66 27M-46-19L-66-27" stroke="#ff2d8a"/><path d="M-19-46L-27-66M19 46L27 66M46-19L66-27M-46 19L-66 27" stroke="#8d86ff"/></g><g fill="#ff2d8a" stroke="none"><path class="s" d="M58-86l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path class="s d2" d="M-74-26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path class="s d3" d="M-52 62l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path class="s d4" d="M80 46l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g></svg><div class="bmText"><span class="bmNormal"><b class="bmJa bmBoot">よみこみ中…</b><b class="bmJa bmArena">会場設営中…</b><i class="bmEn bmBoot">LOADING...</i><i class="bmEn bmArena">ARENA SETUP...</i></span><span class="bmSlow">読み込みに時間がかかっています</span><span class="bmFail">読み込みに失敗しました。ページを再読み込みしてください。</span></div><div class="bmBar" aria-hidden="true"><i></i></div><button id="bootRetry" type="button">再読み込み</button></div>
-<!-- 2026-12-21 オープニング(起動のたびに流すストーリー。CSS は上の bootCss、制御は読み込みの見張り。本文は指示書のまま) -->
-<div id="opening" aria-label="オープニング"><div id="opNotice"><p>本作品は非公式の二次創作ゲームです。<br>作中の物語・出来事はフィクションであり、<br>実在する人物・団体の活動や発言を示すものではありません。</p></div><div class="opStars" aria-hidden="true"></div><div class="opStars2" aria-hidden="true"></div><div class="opGlow" aria-hidden="true"></div><div class="opPlane"><div class="opCrawl"><div id="opText">
-<p class="opYear">西暦300X年――。</p>
-<p>度重なる無茶ぶりの末、<br>ついに無茶ぶりの坩堝と化したアップランドTVは、<br>所属メンバーたちに新たな企画を突きつけた。</p>
-<p class="opCall">「90秒で、誰よりも多くのファンを獲得せよ！」</p>
-<p>渡されたのは、大量の花火。<br>そして、わずか90秒という制限時間。</p>
-<p>eスポーツ会場をはじめ、<br>事務所やどこかの喫茶店、<br>はたまた誰かの自宅までもが対決の舞台に。</p>
-<p>本人たちの意思などお構いなしに、<br>アップランドのメンバーを巻き込んだ<br>一大スペクタクルエンターテインメントが<br>開催されることとなった！</p>
-<p class="opCall">華麗な連鎖！<br>鮮やかなパリィ！<br>ド派手な必殺技！</p>
-<p>観客を沸かせ、<br>誰よりも多くのファンを獲得するのは<br>一体誰なのか！？</p>
-<p>なお、会場の修繕費については<br>一切聞かされていない。</p>
-<p>こうして、史上最大級の無茶ぶり企画――<br><span class="opTitle">『TricCrac ～とりくら～』</span>が幕を開けるのであった。</p>
-</div></div></div><div class="opLoad" aria-live="polite">NOW LOADING...</div><button id="opSkip" type="button" aria-label="オープニングを飛ばす">SKIP ▶▶</button></div>
-<!-- 2026-12-22 共通UIアイコン14種（白・シアン基調、viewBox 24x24・線幅1.9統一） -->
-<svg id="tcIconSprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
-  <symbol id="tc-ic-megaphone" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4 11v2a2 2 0 0 0 2 2h2.5L17 19V5L8.5 9H6a2 2 0 0 0-2 2Z" fill="rgba(0,240,255,.16)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M7.5 15l1.3 4.2a1.2 1.2 0 0 0 2.3-.7L10 15" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M20 9.5a3.5 3.5 0 0 1 0 5M21.5 7.2a6.5 6.5 0 0 1 0 9.6" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-  </symbol>
-  <symbol id="tc-ic-controller" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M6.8 8h10.4a3.8 3.8 0 0 1 3.7 3.1l.8 4.6a2.6 2.6 0 0 1-4.3 2.3L15.2 16H8.8l-2.2 2a2.6 2.6 0 0 1-4.3-2.3l.8-4.6A3.8 3.8 0 0 1 6.8 8Z" fill="rgba(0,240,255,.14)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M8.5 10.5v3M7 12h3" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-    <circle cx="15.5" cy="11.2" r="1" fill="var(--tc-ic-accent,#00F0FF)"/>
-    <circle cx="17.5" cy="13.1" r="1" fill="var(--tc-ic-fg,#fff)"/>
-  </symbol>
-  <symbol id="tc-ic-firework" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M5.6 5.6l3.2 3.2M15.2 15.2l3.2 3.2M18.4 5.6l-3.2 3.2M8.8 15.2l-3.2 3.2" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-    <circle cx="12" cy="12" r="2.2" fill="var(--tc-ic-fg,#fff)"/>
-  </symbol>
-  <symbol id="tc-ic-chain" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M10.2 13.8a3.8 3.8 0 0 1 0-5.4l2.7-2.7a3.8 3.8 0 0 1 5.4 5.4l-1.5 1.5" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-    <path d="M13.8 10.2a3.8 3.8 0 0 1 0 5.4l-2.7 2.7a3.8 3.8 0 0 1-5.4-5.4l1.5-1.5" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-  </symbol>
-  <symbol id="tc-ic-versus" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M19.5 4.5 14 10l-7.5 7.5M19.5 4.5l-3.5.5M19.5 4.5l-.5 3.5M5 14l5 5M4.5 19.5l2-2" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M4.5 4.5 10 10l7.5 7.5M4.5 4.5l3.5.5M4.5 4.5l.5 3.5M19 14l-5 5M19.5 19.5l-2-2" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-  </symbol>
-  <symbol id="tc-ic-star" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.2 1 5.9L12 16.7 6.8 19.5l1-5.9-4.3-4.2 5.9-.8Z" fill="rgba(0,240,255,.18)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M12 7.5l1.1 2.3 2.5.4-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.4Z" fill="var(--tc-ic-accent,#00F0FF)"/>
-  </symbol>
-  <symbol id="tc-ic-gift" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="3.5" y="8.5" width="17" height="3.5" rx="1" fill="rgba(0,240,255,.16)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M12 8.5v12M12 8.5H8.6a2.1 2.1 0 1 1 0-4.2C10.8 4.3 12 8.5 12 8.5Zm0 0h3.4a2.1 2.1 0 1 0 0-4.2C13.2 4.3 12 8.5 12 8.5Z" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-  </symbol>
-  <symbol id="tc-ic-map" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M3.5 6.2 9 4l6 2.2L20.5 4v13.8L15 20l-6-2.2L3.5 20Z" fill="rgba(0,240,255,.14)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M9 4v13.8M15 6.2V20" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-  </symbol>
-  <symbol id="tc-ic-shield" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 3 20 6.4v5.8c0 4.6-3.3 7.8-8 9.3-4.7-1.5-8-4.7-8-9.3V6.4Z" fill="rgba(0,240,255,.16)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M12 6.8v11c2.9-1.2 4.8-3.4 4.8-5.9V8.6Z" fill="var(--tc-ic-accent,#00F0FF)" opacity=".55"/>
-  </symbol>
-  <symbol id="tc-ic-book" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 6.5c-2.2-1.5-5.3-1.8-8-1v12.5c2.7-.8 5.8-.5 8 1 2.2-1.5 5.3-1.8 8-1V5.5c-2.7-.8-5.8-.5-8 1Z" fill="rgba(0,240,255,.14)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M12 6.5V19" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-  </symbol>
-  <symbol id="tc-ic-gear" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <circle cx="12" cy="12" r="5.6" fill="rgba(0,240,255,.14)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <circle cx="12" cy="12" r="2.2" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-  </symbol>
-  <symbol id="tc-ic-mail" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="rgba(0,240,255,.14)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M4.5 7 12 12.8 19.5 7" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-  </symbol>
-  <symbol id="tc-ic-speaker-on" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="rgba(0,240,255,.16)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M16 9.2a4 4 0 0 1 0 5.6M18.8 6.8a7.5 7.5 0 0 1 0 10.4" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-  </symbol>
-  <symbol id="tc-ic-speaker-off" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" fill="rgba(143,160,197,.18)" stroke="var(--tc-ic-fg,#fff)" stroke-width="1.9"/>
-    <path d="M16 9.5l5 5M21 9.5l-5 5" stroke="var(--tc-ic-accent,#00F0FF)" stroke-width="1.9"/>
-  </symbol>
-  <symbol id="tc-ic-heart-on" viewBox="0 0 24 22">
-    <path d="M12 20.2C12 20.2 2.2 14.0 2.2 7.6C2.2 4.1 5.0 1.8 8.2 1.8C10.1 1.8 11.4 2.8 12 4.1C12.6 2.8 13.9 1.8 15.8 1.8C19.0 1.8 21.8 4.1 21.8 7.6C21.8 14.0 12 20.2 12 20.2Z" fill="#ff5c93" stroke="#172031" stroke-width="1.8" stroke-linejoin="round"/>
-  </symbol>
-  <symbol id="tc-ic-heart-off" viewBox="0 0 24 22">
-    <path d="M12 20.2C12 20.2 2.2 14.0 2.2 7.6C2.2 4.1 5.0 1.8 8.2 1.8C10.1 1.8 11.4 2.8 12 4.1C12.6 2.8 13.9 1.8 15.8 1.8C19.0 1.8 21.8 4.1 21.8 7.6C21.8 14.0 12 20.2 12 20.2Z" fill="#231a2c" stroke="#ff5c93" stroke-width="2.4" stroke-linejoin="round"/>
-  </symbol>
-</svg>
+<div id="bootMsg" role="status" aria-live="polite"><span class="bmNormal">よみこみ中…</span><span class="bmSlow">読み込みに時間がかかっています</span><span class="bmFail">読み込みに失敗しました。ページを再読み込みしてください。</span></div>
 <div id="app">
-  <aside id="battleLeft">
-    <div id="timerPanel" aria-label="残り時間"><div id="clockDial"><span>残り時間</span><strong id="pcClockText">01:30</strong></div></div>
-    <section id="pcStatus" class="battlePanel"><h2>1P ステータス</h2><div class="myProfile"><span id="myFace"></span><div><b>1P</b><div id="myHP" aria-label="HP"></div></div></div><div id="pcStock"></div></section>
-    <section id="pcActions" class="battlePanel"><h2 id="actionTitle">アクション</h2><div id="pcPadDock"></div><div id="pcActionKeys"><kbd>Space</kbd><kbd>F</kbd><kbd>V</kbd></div><div id="moveKeys"><kbd>↑ ↓ ← →</kbd> / <kbd>WASD</kbd><span>移動</span></div></section>
-    <div id="itemDock"><div id="itemBar"></div></div>
-  </aside>
-  <aside id="battleRight">
   <div id="hud">
     <div id="hudMain">
-      <h2 id="fanHeading">応援ファン</h2>
-      <div id="gauge" class="fanBoard"><div id="fanScores" aria-label="応援ファン"></div><div id="gShutter" aria-hidden="true"></div></div>
-      <div id="hudButtons"><button class="hbtn" id="btnPause" title="一時停止" aria-label="一時停止" aria-haspopup="dialog"><span class="pauseIcon" aria-hidden="true"></span></button><button class="hbtn" id="btnSkFill" title="技ゲージを満タンにする(DEBUG)" aria-haspopup="true" aria-expanded="false" hidden>技満</button>
+      <div id="gauge"><div id="gBars"></div><span id="gBt">0%</span><span id="gPt">0%</span><div id="gShutter" aria-hidden="true"></div><span id="gQ"></span><span id="gHurry" aria-hidden="true"><img src="assets/ui/fx_hurry_up.webp" alt=""><b>HURRY UP!</b></span></div>
+      <button class="hbtn" id="btnSkFill" title="技ゲージを満タンにする(DEBUG)" aria-haspopup="true" aria-expanded="false" hidden>技満</button>
       <div id="skFillMenu" role="menu" hidden><button type="button" role="menuitem" data-v="me">あなた</button><button type="button" role="menuitem" data-v="all">全員</button><button type="button" role="menuitem" data-v="close">閉じる</button></div>
-      <button class="hbtn" id="btnReset" title="リセット" hidden aria-hidden="true" tabindex="-1">↻</button>
-      <button class="hbtn" id="btnSet" title="設定" hidden aria-hidden="true" tabindex="-1">⚙</button></div>
+      <button class="hbtn" id="btnReset" title="リセット">↻</button>
+      <button class="hbtn" id="btnSet" title="設定">⚙</button>
     </div>
-    <div id="practiceBar" hidden>
-      <div class="practiceActions"><strong>練習場</strong><label>キャラ <select id="practiceChar" aria-label="練習するキャラクター"></select></label><button id="practicePulse" type="button" aria-pressed="false">パリィ設備 OFF</button><button id="practiceReset" type="button">盤面リセット</button><button id="practiceTitle" type="button">タイトルへ</button></div>
-      <div id="practiceStatus"></div><div class="practiceHint">時間制限・勝敗なし。青い床で設備の方向を向いてパリィ。下のアイテムは離れると再出現します。</div>
-    </div>
-    <div id="timeGauge" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="timeFill"></div><strong id="mobileClockText">01:30</strong></div>
+    <div id="timeGauge" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="timeFill"></div></div>
   </div>
-
-  </aside>
-  <aside id="landLeft"></aside><aside id="landRight"></aside>
-  <div id="boardSlot"><div id="stageWrap">
+  <div id="stageWrap">
     <canvas id="cv"></canvas>
     <div id="cd"></div>
     <div id="stageTag"></div>
-    <div id="locIntro" aria-live="polite"><span></span></div>
     <canvas id="fxTop"></canvas>
-    <div id="itemNote"></div><div id="skillCut" aria-hidden="true"></div>
-    <div id="banner"><div class="bnBody"><div class="bnLeft"><div class="big" id="bnBig"></div><div id="bnBoard" class="off"></div><canvas id="bnHero" width="1" height="1" aria-hidden="true"></canvas><div id="bnWin"></div></div><div class="bnRight"><div id="bnMe"></div><div id="rGauge"></div><div class="sub" id="bnSub"></div><div id="bnDetail"></div></div></div>
-      <div class="btns"><button class="main" id="bnAgain">もう一回</button><button id="bnSame" style="display:none">同じ乱数で再戦</button><button id="bnSelect">対戦設定</button><button id="bnDbg" style="display:none">デバッグ設定へ</button><button id="bnCsv" style="display:none">CSV</button><button id="bnTitle">タイトルへ</button><button type="button" class="bnSurvey" id="bnSurvey" aria-label="アンケートにご協力ください(別のタブで開きます)">アンケートにご協力ください<span class="tExt" aria-hidden="true">↗</span></button></div></div>
+    <div id="itemBar"></div><div id="itemNote"></div><div id="skillCut" aria-hidden="true"></div>
+    <div id="banner"><div class="bnBody"><div class="bnLeft"><div class="big" id="bnBig"></div><canvas id="bnHero" width="1" height="1" aria-hidden="true"></canvas><div id="bnWin"></div></div><div class="bnRight"><div id="bnMe"></div><div id="rGauge"></div><div class="sub" id="bnSub"></div><div id="bnDetail"></div></div></div>
+      <div class="btns"><button class="main" id="bnAgain">もう一回</button><button id="bnSame" style="display:none">同じ乱数で再戦</button><button id="bnSelect">キャラ選択</button><button id="bnDbg" style="display:none">デバッグ設定へ</button><button id="bnCsv" style="display:none">CSV</button><button id="bnTitle">タイトルへ</button></div></div>
     <canvas id="fxLines"></canvas>
-    <div id="boardLocation"></div>
   </div>
-  </div>
-  <div id="pad"><div id="stickGuide" aria-hidden="true"><span></span></div><div id="fwCount"></div><div id="skillBtn" class="off" role="button" aria-label="固有技（Vキー）" title="固有技（Vキー）"><svg class="tc-ic skillIcon" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-star"/></svg><b>技</b><span class="sg"></span></div><div id="parryBtn" class="off" role="button" aria-label="パリィ（Fキー）" title="パリィ（Fキー）"><span>パリィ</span><svg class="tc-ic shieldIcon" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-shield"/></svg></div><div id="fireBtn">花火</div></div>
-</div>
-<div id="pauseMenu" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
-  <div class="pausePanel"><div class="pauseEyebrow">バトルメニュー</div><h2 id="pauseTitle">一時停止</h2><p>対戦の進行を停止しています</p>
-    <button id="pauseResume" class="pausePrimary">対戦に戻る</button><button id="pauseRestart">最初からやり直す</button><button id="pauseSound">サウンド設定</button><button id="pauseExit">対戦を終了する</button>
-  </div>
+  <div id="pad"><div id="stickGuide" aria-hidden="true"><span></span></div><div id="fwCount"></div><div id="skillBtn" class="off" title="技(V キー)"><b>技</b><span class="sg"></span></div><div id="fireBtn">花火</div></div>
 </div>
 <div class="stick" id="stickBase"></div>
 <div class="stick" id="stickKnob"></div>
-<div class="screen" id="title"><div class="tfx" aria-hidden="true"><div class="tfxBeam"></div><div class="tfxBeam"></div><canvas class="tfxCanvas"></canvas><div class="tfxBand"></div></div><div class="inner">
-  <!-- 2026-12-17 UIデザイン統一 第一弾:ネオン・競技大会風(背景は css/10_title.css。ボタン・文字・枠・発光は HTML と CSS)。
-       同日の追加改修:動的演出の層 .tfx(操作を受けない。js/ui/title_fx.js)と「あそぶ」の発光 .tPlayHalo -->
+<div class="screen" id="title"><div class="inner">
   <div class="titleHero">
-    <h1 class="logoBox"><img class="logoImg" src="assets/ui/title_logo_v2.webp" width="1000" height="500" alt="TricCrac とりっくくらっく" decoding="async"><span class="logo logoFallback">TricCrac</span><span class="yomi">とりっくくらっく</span></h1>
+    <h1 class="logoBox"><img class="logoImg" src="assets/ui/title_logo.webp" alt="tric crac"><span class="logo logoFallback">tric crac</span><span class="yomi">とりっくくらっく</span></h1>
     <div class="unofficial">非公式ファンメイド（仮素材開発中）</div>
   </div>
   <div class="titleMenu">
-    <div class="tPlayWrap"><span class="tPlayHalo" aria-hidden="true"></span><button class="tc-btn tc-btn--primary tMenuBtn" id="tPlay">あそぶ</button></div>
-    <button class="tc-btn tc-btn--neon tMenuBtn" id="tPractice">練習場</button>
-    <button class="tc-btn tc-btn--neon tMenuBtn" id="tHow"><span class="tc-btn__icon" aria-hidden="true"><svg class="tc-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-book"/></svg></span>あそびかた</button>
-    <button class="tc-btn tc-btn--neon tMenuBtn" id="tSet"><span class="tc-btn__icon" aria-hidden="true"><svg class="tc-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-gear"/></svg></span>オプション</button>
-    <!-- 2026-12-21 アンケート(Google フォーム)を別のタブで開く。URL は js/ui/title_news.js の SURVEY_URL -->
-    <button type="button" class="tc-btn tc-btn--neon tMenuBtn tSurvey" id="tSurvey" aria-label="ご意見・ご感想(アンケートを別のタブで開きます)"><span class="tc-btn__icon" aria-hidden="true"><svg class="tc-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-mail"/></svg></span>ご意見・ご感想<span class="tExt" aria-hidden="true">↗</span></button>
+    <button class="bigBtn main" id="tPlay">あそぶ</button>
+    <button class="bigBtn sub" id="tHow">📖 あそびかた</button>
+    <button class="bigBtn sub" id="tSet">⚙ オプション</button>
   </div>
   <!-- v0.38 音の切り替えは SOUND ON/OFF の1つ(オプションの一括ミュートと同じ値)。フッターから更新履歴・クレジット・本作品についてへ -->
   <div class="titleAudio" id="tAudioBar" role="group" aria-label="サウンド">
-    <button type="button" class="tc-btn tc-btn--sm tAudioBtn tSoundBtn" id="tSound"><span class="taIcon" aria-hidden="true"><svg class="tc-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#tc-ic-speaker-on"/></svg></span><span class="taLbl">SOUND</span><span class="taVal tc-pill">ON</span></button>
+    <button type="button" class="tAudioBtn tSoundBtn" id="tSound"><span class="taIcon" aria-hidden="true">🔊</span><span class="taLbl">SOUND</span><span class="taVal">ON</span></button>
   </div>
-  <div class="titleFoot"><span id="tVer"></span><span class="sep">|</span><button class="tc-link" id="tNews">更新履歴</button><span class="sep">|</span><button class="tc-link" id="tCredit">クレジット</button><span class="sep">|</span><button class="tc-link" id="tAbout">本作品について</button></div>
+  <div class="titleFoot"><span id="tVer"></span><span class="sep">|</span><button id="tNews">更新履歴</button><span class="sep">|</span><button id="tCredit">クレジット</button><span class="sep">|</span><button id="tAbout">本作品について</button></div>
 </div><button id="tDebug" title="人間試遊用のデバッグ対戦(開発用)">DEBUG</button></div>
 <!-- v0.11 人間試遊用のデバッグ対戦の設定画面(開発用) -->
 <div class="screen" id="debug"><div class="inner">
@@ -513,79 +135,64 @@
   <div id="dbgStatus"></div>
 </div></div>
 <!-- v0.12追加改修/v0.33再構成:対戦モード選択(「あそぶ」の次)。ボタンは MATCH_MODES から作り、チーム比率もここで指定 -->
-<!-- 2026-12-17 UIデザイン統一 第二弾:競技会場の静止背景(.arenaBg)と共通UI(css/01_ui_kit.css)。演出はタイトルだけ -->
-<div class="screen festScreen" id="mode"><div class="festBg arenaBg" aria-hidden="true"></div><div class="festInner">
-  <div class="modeHead fHead"><h2 class="fTitle tc-title--gold"><span class="star tc-title__mark" aria-hidden="true">★</span>バトルモードをえらぶ<span class="star tc-title__mark" aria-hidden="true">★</span></h2></div>
+<div class="screen festScreen" id="mode"><div class="festBg" aria-hidden="true"></div><div class="festInner">
+  <div class="modeHead"><h2 class="fTitle"><span class="star" aria-hidden="true">★</span>バトルモードをえらぶ<span class="star" aria-hidden="true">★</span></h2></div>
   <div class="modeList" id="modeList"></div>
-  <div class="fNav"><button class="tc-btn tc-btn--back fNavBtn" id="modeBack">← もどる</button></div>
+  <div class="fNav"><button class="fBtn sub" id="modeBack">← もどる</button></div>
 </div></div>
-<!-- v0.25 あそびかた(タイトルから)。項目の一覧 → 1項目の説明。中身は HOWTO_SECTIONS から作る
-     2026-12-17 UIデザイン統一 第三弾:濃紺の地(--tc-screen-bg)・共通のカード(.tc-card)・ボタン(.tc-btn)・面(.tc-panel)。戻るは「← もどる」 -->
+<!-- v0.25 あそびかた(タイトルから)。項目の一覧 → 1項目の説明。中身は HOWTO_SECTIONS から作る -->
 <div class="screen" id="howto"><div class="inner">
   <div id="howList">
-    <h2 class="tc-title howListTitle"><span class="tc-title__mark" aria-hidden="true">★</span>あそびかた<span class="tc-title__mark" aria-hidden="true">★</span></h2>
+    <h2>あそびかた</h2>
     <div class="howGrid" id="howGrid"></div>
-    <button class="tc-btn tc-btn--back howBack" id="howBackTitle">← もどる</button>
+    <button class="bigBtn sub howBack" id="howBackTitle">もどる</button>
   </div>
   <div id="howPage" hidden>
-    <div class="howHead"><button class="tc-btn tc-btn--back tc-btn--sm howBackBtn" id="howBack" aria-label="項目の一覧へもどる">← もどる</button><h2 class="tc-title" id="howTitle"></h2></div>
-    <div class="tc-panel" id="howBody"></div>
-    <div class="howNav"><button class="tc-btn tc-btn--secondary tc-btn--sm howNavBtn" id="howPrev"></button><button class="tc-btn tc-btn--secondary tc-btn--sm howNavBtn" id="howNext"></button></div>
-    <button class="tc-btn tc-btn--back howBack" id="howBack2">← もどる</button>
+    <div class="howHead"><button class="howBackBtn" id="howBack" aria-label="項目の一覧へもどる">‹ もどる</button><h2 id="howTitle"></h2></div>
+    <div id="howBody"></div>
+    <div class="howNav"><button class="howNavBtn" id="howPrev"></button><button class="howNavBtn" id="howNext"></button></div>
+    <button class="bigBtn sub howBack" id="howBack2">もどる</button>
   </div>
 </div></div>
-<!-- 更新履歴(タイトル下部の「更新履歴」から)。Ver.0.1 から新規開始し、左右矢印で版を切り替える
-     2026-12-17 UIデザイン統一 第三弾:情報系の共通の見た目(濃紺の地・共通のボタン・面)。文面・日付・版は変えない -->
-<div class="screen" id="news"><div class="inner newsInner">
-  <div class="newsHead">
-    <h2 class="tc-title">更新履歴</h2>
-    <div class="newsNav tc-panel" role="group" aria-label="表示する版の切り替え">
-      <button type="button" class="tc-btn tc-btn--secondary newsArrow" id="newsPrev" aria-label="前の版へ（古い版）" title="前の版へ">◀</button>
-      <div class="newsVerLabel"><strong id="newsVerText">Ver.0.1</strong><time id="newsDateText"></time></div>
-      <button type="button" class="tc-btn tc-btn--secondary newsArrow" id="newsNext" aria-label="次の版へ（新しい版）" title="次の版へ">▶</button>
-    </div>
-  </div>
-  <div class="newsBody" id="newsBody">
-    <div class="newsList" id="newsList"></div>
-  </div>
-  <button class="tc-btn tc-btn--back newsBack" id="newsBack">← もどる</button>
+<!-- v0.25 追加修正:更新履歴(タイトル下部の「更新履歴」から)。中身は CHANGELOG から作る -->
+<div class="screen" id="news"><div class="inner">
+  <h2>更新履歴</h2>
+  <div class="newsList" id="newsList"></div>
+  <button class="bigBtn sub howBack" id="newsBack">もどる</button>
 </div></div>
-<!-- クレジット(タイトル下部の「クレジット」から)
-     制作関係者・音楽・音声・効果音・素材提供・Special Thanks の4枠構成。
-     スマホ縦は1列、PC・スマホ横は2列(カードの途中で列を分けない)。Special Thanks は全幅。もどるは下だけ
-     2026-12-17 UIデザイン統一 第三弾:クリーム色の紙と旗飾りをやめ、濃紺の地・分類ごとの色の枠のカードへ(文面は変えない) -->
-<div class="screen paperScreen" id="credit"><div class="inner paperInner">
+<!-- v0.25 追加修正:クレジット(タイトル下部の「クレジット」から)
+     v0.38:「本作品について」を別の画面(#about)に分け、クレジットは制作関係者・音楽・音声・素材提供・Special Thanks の色分けカードにした。
+     スマホ縦は1列、PC・スマホ横は2列(カードの途中で列を分けない)。もどるは下だけ -->
+<div class="screen paperScreen" id="credit"><div class="paperDeco" aria-hidden="true"><div class="bunting"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="pd n1">♪</span><span class="pd s1">★</span><span class="pd n2">♫</span><span class="pd s2">✦</span><span class="pd n3">♪</span><span class="pd s3">★</span></div><div class="inner paperInner">
   <h2 class="ribbonTitle"><span>クレジット<span class="rEn"> / CREDITS</span></span></h2>
   <div class="paperFrame creditGrid">
     <section class="cCard cPink"><h3><span class="cIc" aria-hidden="true">🎨</span>制作関係者</h3>
       <p>企画・開発・イラスト等：<br>ポコまる（@pokomaruDotLove）</p>
       <p>開発・制作支援：<br>ChatGPT / Claude / Gemini / Antigravity</p>
       <p>本作品は、生成AIを活用して開発・制作しています。</p></section>
-    <section class="cCard cOrange"><h3><span class="cIc" aria-hidden="true">🎵</span>音楽・音声・効果音</h3>
-      <p>BGM・ジングル制作：Suno</p>
-      <p>アナウンスボイス・効果音素材制作：ElevenLabs</p></section>
+    <section class="cCard cOrange"><h3><span class="cIc" aria-hidden="true">🎵</span>音楽・ジングル</h3>
+      <p>Festival Showdown / Victory Riff / ドッカーン！ヘイ！ / fireworks finale / Pixel Showdown ほか画面BGM・ジングル(Sunoを使用して生成)</p></section>
+    <section class="cCard cBlue"><h3><span class="cIc" aria-hidden="true">🎤</span>音声</h3>
+      <p class="cLead">アナウンスボイス：Voiceover Pack #1</p>
+      <dl>
+        <dt>制作</dt><dd>Kenney（<a class="creditUrl" href="https://kenney.nl/" target="_blank" rel="noopener noreferrer">https://kenney.nl/</a>）</dd>
+        <dt>Male Voice</dt><dd>Jeffrey M. Smith</dd>
+        <dt>Female Voice</dt><dd>Giselle</dd>
+        <dt>License</dt><dd>CC0（<a class="creditUrl" href="assets/voice/kenney/License.txt">License.txt</a> ／ <a class="creditUrl" href="assets/voice/kenney/Credits.txt">Credits.txt</a>）</dd>
+      </dl></section>
     <section class="cCard cGreen"><h3><span class="cIc" aria-hidden="true">📦</span>素材提供</h3>
-      <p><a class="creditUrl" href="assets/fonts/BIZ_UDGothic-OFL.txt">BIZ UDGothic</a>（SIL Open Font License 1.1）</p></section>
+      <p>フォント（SIL Open Font License 1.1）：
+        <a class="creditUrl" href="assets/fonts/BIZ_UDGothic-OFL.txt">BIZ UDGothic</a>（標準） ／
+        <a class="creditUrl" href="assets/fonts/M_PLUS_1_Code-OFL.txt">M PLUS 1 Code</a>（比較用）</p></section>
     <section class="cCard cYellow cWide"><h3><span class="cIc" aria-hidden="true">💗</span>Special Thanks</h3>
       <p>テストプレイや相談にのってくれた親友の皆さま</p>
-      <!-- 掲載名は読みの五十音順・敬称略。今後の追加時も五十音順を維持する。 -->
-      <ul class="cThanksNames" aria-label="掲載名（敬称略・五十音順）">
-        <li>赤原希生</li>
-        <li>ショウサンショウオ</li>
-        <li>すずねえん</li>
-        <li>タピオカミルクティー</li>
-        <li>ひうちいし</li>
-        <li>ぼりしょい</li>
-        <li>モかスリズマ/スリム</li>
-      </ul>
-      <p><small>（敬称略・五十音順）</small></p>
       <p>ご協力ありがとうございます！</p></section>
   </div>
-  <button class="tc-btn tc-btn--back paperBack" id="creditBack">← もどる</button>
+  <button class="paperBack" id="creditBack">← もどる</button>
 </div></div>
 <!-- v0.38 本作品について(タイトル下部の「本作品について」から)。文面は v0.36(Ver.0.2.1)のクレジットの文をそのまま使う。
      左の列:この作品について・ガイドライン・免責事項・利用上の注意、右の列:権利表記・お問い合わせ(スマホ縦は1列に続けて並ぶ) -->
-<div class="screen paperScreen" id="about"><div class="inner paperInner">
+<div class="screen paperScreen" id="about"><div class="paperDeco" aria-hidden="true"><div class="bunting"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="pd n1">♪</span><span class="pd s1">★</span><span class="pd n2">♫</span><span class="pd s2">✦</span><span class="pd n3">♪</span><span class="pd s3">★</span></div><div class="inner paperInner">
   <h2 class="ribbonTitle"><span>本作品について</span></h2>
   <div class="paperFrame aboutGrid">
     <div class="aboutCol">
@@ -612,59 +219,68 @@
         <p>株式会社アップランドおよび所属タレントへの本作品に関するお問い合わせはご遠慮ください。</p></section>
     </div>
   </div>
-  <button class="tc-btn tc-btn--back paperBack" id="aboutBack">← もどる</button>
+  <button class="paperBack" id="aboutBack">← もどる</button>
 </div></div>
-<!-- v0.33/v0.35 対戦設定画面 / 2026-12-15 キャラ選択画面を統合(参加キャラの全身カード4枚＋キャラクター選択ポップアップ。モード・難易度・ステージは従来どおり。通常対戦は90秒固定維持) -->
-<!-- 2026-12-17 UIデザイン統一 第二弾:背景は競技会場を暗くして敷く(.arenaBg)。パネル・ボタン・枠は共通UI -->
-<div class="screen festScreen" id="setup"><div class="festBg arenaBg" aria-hidden="true"></div><div class="festInner">
-  <div class="setupHead fHead"><h2 class="fTitle tc-title--gold"><span class="star tc-title__mark" aria-hidden="true">★</span>対戦設定<span class="star tc-title__mark" aria-hidden="true">★</span></h2></div>
+<!-- v0.33 キャラクター選択画面(PC / スマホ縦 / スマホ横 3レイアウト・一括選択方式) -->
+<div class="screen festScreen" id="select"><div class="festBg" aria-hidden="true"></div><div class="festInner">
+  <div class="selTopBar">
+    <div class="selHead" id="selHead">
+      <img class="selTitleImg" id="selTitleImg" src="assets/ui/select_character.png" alt="キャラをえらぶ / SELECT CHARACTER">
+      <h2 class="fTitle selTitleFallback"><span class="star" aria-hidden="true">★</span>キャラをえらぶ<span class="star" aria-hidden="true">★</span></h2>
+    </div>
+    <div class="selModeBadge" id="selMode"></div>
+  </div>
+  <div class="selBody">
+    <div class="selSlotsWrap" id="selSlotsWrap">
+      <div class="selTeamLegend" id="selTeamLegend" hidden></div>
+      <div class="selSlots" id="selSlots"></div>
+    </div>
+    <div class="fPanel selStage" id="selStage"></div>
+    <div class="selSide">
+      <div class="fPanel selRosterPanel">
+        <h3 class="fSecTitle">キャラクター一覧</h3>
+        <div class="selRosterScroll" id="selRosterScroll"><div class="rGrid" id="selRoster"></div></div>
+      </div>
+      <div class="fPanel selStatsPanel">
+        <h3 class="fSecTitle">基本性能</h3>
+        <div class="stats" id="selStats"></div>
+      </div>
+    </div>
+  </div>
+  <div class="selNote" id="selNote"></div>
+  <div class="fNav">
+    <button class="fBtn sub" id="selBack">← もどる</button>
+    <button class="fBtn main" id="selNext">つぎへ ≫</button>
+  </div>
+</div></div>
+<!-- v0.33/v0.35 対戦設定画面(モード・編成・参加キャラの確認＋CPU難易度・ステージ選択。通常対戦は90秒固定維持) -->
+<div class="screen festScreen" id="setup"><div class="festBg" aria-hidden="true"></div><div class="festInner">
+  <div class="setupHead"><h2 class="fTitle"><span class="star" aria-hidden="true">★</span>対戦設定<span class="star" aria-hidden="true">★</span></h2></div>
   <div class="setupBody" id="setupBody">
-    <div class="tc-panel setupCard setupModeCard">
-      <h3 class="fSecTitle">対戦モード・チーム編成</h3>
-      <div class="setupModeVal" id="setupModeVal"></div>
-    </div>
-    <div class="tc-panel setupCard setupCastCard">
-      <div class="setupCastHd">
-        <h3 class="fSecTitle">参加キャラクター<span class="setupCastHint">（キャラを選んで変更）</span></h3>
-        <button type="button" class="tc-btn tc-btn--secondary tc-btn--sm setupCpuRnd" id="setupCpuRandom">CPU全員おまかせ</button>
+    <div class="setupCol">
+      <div class="fPanel setupCard">
+        <h3 class="fSecTitle">対戦モード・チーム編成</h3>
+        <div class="setupModeVal" id="setupModeVal"></div>
       </div>
-      <div class="setupCast" id="setupCast"></div>
+      <div class="fPanel setupCard">
+        <h3 class="fSecTitle">参加キャラクター</h3>
+        <div id="setupCast"></div>
+      </div>
     </div>
-    <div class="tc-panel setupCard setupDiffCard">
-      <div class="setupCastHd">
+    <div class="setupCol">
+      <div class="fPanel setupCard">
         <h3 class="fSecTitle">CPU難易度</h3>
-        <button type="button" class="tc-btn tc-btn--secondary tc-btn--sm setupCpuRnd" id="setupCpuBrain"></button>
+        <div class="diffOpts" id="setupDiff"></div>
       </div>
-      <div class="diffOpts" id="setupDiff"></div>
-    </div>
-    <div class="tc-panel setupCard setupStageWrap">
-      <h3 class="fSecTitle">ステージ</h3>
-      <div class="setupStageBox" id="setupStage"></div>
+      <div class="fPanel setupCard">
+        <h3 class="fSecTitle">ステージ</h3>
+        <div class="setupStageBox" id="setupStage"></div>
+      </div>
     </div>
   </div>
   <div class="fNav">
-    <button class="tc-btn tc-btn--back fNavBtn" id="setupBack">← もどる</button>
-    <button class="tc-btn tc-btn--primary fNavBtn" id="setupGo">バトルをはじめる ≫</button>
-  </div>
-</div></div>
-<!-- 2026-12-15 キャラクター選択ポップアップ(対戦設定のカードから開く。変更は仮状態で、決定で一括反映) -->
-<div id="castPick" hidden><div class="tc-modal cpModal" role="dialog" aria-modal="true" aria-labelledby="castPickTitle">
-  <div class="cpHead">
-    <h2 class="cpTitle" id="castPickTitle">キャラクター選択</h2>
-    <div class="tc-tabs cpTabs" id="castPickTabs" role="tablist" aria-label="参加枠"></div>
-    <button type="button" class="tc-btn tc-btn--back cpClose" id="castPickClose" aria-label="閉じる（変更を取り消す）">×</button>
-  </div>
-  <div class="cpBody">
-    <div class="cpDetail" id="castPickDetail"></div>
-    <div class="cpRoster">
-      <div class="cpRosterHd"><span class="cpRosterTtl">キャラクター一覧</span><span class="cpRosterNote">選択中の枠のキャラクターを選んでください</span></div>
-      <div class="cpScroll" id="castPickScroll"><div class="cpGrid" id="castPickGrid"></div></div>
-    </div>
-  </div>
-  <div class="cpFoot">
-    <span class="cpFootNote">使用中のキャラクターを選ぶと枠どうしで入れ替わります</span>
-    <button type="button" class="tc-btn tc-btn--back fNavBtn" id="castPickCancel">キャンセル</button>
-    <button type="button" class="tc-btn tc-btn--primary fNavBtn" id="castPickOk">決定</button>
+    <button class="fBtn sub" id="setupBack">← もどる</button>
+    <button class="fBtn main" id="setupGo">バトルをはじめる ≫</button>
   </div>
 </div></div>
 <div id="stagePick"><div class="inner">
@@ -672,8 +288,7 @@
   <div id="stageList"></div>
   <button class="bigBtn sub" id="stageBack">もどる</button>
 </div></div>
-<!-- 2026-12-17 UIデザイン統一 第三弾:オプションは共通のモーダル・タブ・ボタン・スライダー(並べ方・操作は従来どおり) -->
-<div id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle"><div class="tc-modal setModal">
+<div id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle"><div class="setModal">
   <div class="setHead">
     <h2 id="setTitle">オプション</h2><div class="note" id="setNote"></div>
   </div>
@@ -682,8 +297,8 @@
     <div class="setBody" id="setBody" role="tabpanel"><div id="setRows"></div></div>
   </div>
   <div class="setFoot">
-    <button type="button" class="tc-btn tc-btn--back" id="closeSet">閉じる</button>
-    <button type="button" class="tc-btn tc-btn--back" id="setToTitle">タイトルへ戻る</button>
+    <button type="button" id="closeSet">閉じる</button>
+    <button type="button" id="setToTitle">タイトルへ戻る</button>
   </div>
 </div></div>
 
@@ -715,10 +330,10 @@
     <span class="note" style="margin:0">各CPUの難易度・行動パターン・性能は、JSONの entries で1人ずつ変えられます(cpu / style / lv / raw)。style に重みのオブジェクトを書けば独自のパターンになります。</span>
   </div>
   <div class="row">
-    <button id="labPresetTeam">チーム戦:2対2</button>
+    <button id="labPresetTeam">チーム戦:3 VS 1・2 VS 2・1 VS 3</button>
     <button id="labPresetTeamPen">チーム戦:新標準と旧標準</button>
-    <button id="labPresetPen">4人個人戦:被弾設定の比較</button>
-    <button id="labPresetItems">アイテムあり・なし(4人個人戦・2対2)</button>
+    <button id="labPresetPen">個人戦:新標準と旧標準(パターン別)</button>
+    <button id="labPresetItems">アイテムあり・なし(2人・4人・2 VS 2)</button>
     <span class="note" style="margin:0">v0.13:team('3v1' / '2v2' / '1v3')でチーム戦(entries は4人分。枠1から あなたのチーム → あいてのチーム)。チーム戦は同じ種で開始位置を180度入れ替えた2試合で1組。penalty('standard'=新標準 / 'legacy'=旧標準)で被弾ペナルティを選び、rules で9項目を個別に変えられます。</span>
   </div>
   <textarea id="labConds" spellcheck="false"></textarea>
@@ -738,46 +353,42 @@
 <script id="stageData" type="application/json">{"aliases":{"l":"office_large","s":"office_small"},"default":"office_large","list":["office_small","office_large","park","cafe","hall","house"],"paintAlpha":0.78,"stages":{"cafe":{"N":16,"block":40,"breakable":12,"description":"十字のしきりで4つの部屋に分かれた、小さなお店。部屋どうしは何本かの通路でつながる。","floor":204,"id":"cafe","name":"どこかのカフェ","objects":{".":{"color":"#f1e9de","name":"床","type":"floor"},"a":{"color":"#8a6a52","name":"しきり","type":"block"},"c":{"color":"#d7b48a","hp":1,"name":"椅子","type":"breakable"},"t":{"color":"#b98a5e","hp":1,"name":"テーブル","type":"breakable"}},"rows":["................",".....c....c.....",".......aa.......","...a...aa...a...","....tc....ct....",".......aa.......",".......aa.......","..aa.aaaaaa.aa..","..aa.aaaaaa.aa..",".......aa.......",".......aa.......","....tc....ct....","...a...aa...a...",".......aa.......",".....c....c.....","................"],"sprites":[],"starts":{"2":[[1,7],[14,8]],"3":[[1,1],[14,14],[14,1]],"4":[[1,1],[14,14],[14,1],[1,14]],"team":[[1,1],[1,14],[14,1],[14,14]]}},"hall":{"N":20,"block":28,"breakable":8,"description":"まん中が大きくひらけた広場。まわりに少しだけ柱がある。","floor":364,"id":"hall","name":"電脳ホール","objects":{".":{"color":"#e4e3f2","name":"床","type":"floor"},"a":{"color":"#5d5a86","name":"柱","type":"block"},"m":{"color":"#7a7f96","hp":1,"name":"機材箱","type":"breakable"}},"rows":["....................","....................","....................","...aa...aaaa...aa...","...a............a...","....................","....................","........m..m........","...a............a...","...a..m......m..a...","...a..m......m..a...","...a............a...","........m..m........","....................","....................","...a............a...","...aa...aaaa...aa...","....................","....................","...................."],"sprites":[],"starts":{"2":[[1,9],[18,10]],"3":[[1,1],[18,18],[18,1]],"4":[[1,1],[18,18],[18,1],[1,18]],"team":[[1,1],[1,18],[18,1],[18,18]]}},"house":{"N":22,"block":120,"breakable":20,"description":"細い通路と行き止まりが入り組んだ、迷路のような家。","floor":344,"id":"house","name":"ウマの家","objects":{".":{"color":"#efe6d2","name":"床","type":"floor"},"a":{"color":"#6f5a44","name":"壁","type":"block"},"b":{"color":"#c8a06a","hp":1,"name":"段ボール箱","type":"breakable"},"f":{"color":"#9c7650","hp":1,"name":"家具","type":"breakable"}},"rows":["....b.....bb.....b....","......................","..aaaa.aa....aa.aaaa..","..a......a..a......a..","b.a.aa...a..a...aa.a.b","....a....a..a....a....","..a.a.aa.a..a.aa.a.a..",".a.......a..a.......a.",".a.aaa..........aaa.a.",".a...a.af....fa.a...a.",".....a.a..ff..a.a.....",".....a.a..ff..a.a.....",".a...a.af....fa.a...a.",".a.aaa..........aaa.a.",".a.......a..a.......a.","..a.a.aa.a..a.aa.a.a..","....a....a..a....a....","b.a.aa...a..a...aa.a.b","..a......a..a......a..","..aaaa.aa....aa.aaaa..","......................","....b.....bb.....b...."],"sprites":[],"starts":{"2":[[1,10],[20,11]],"3":[[1,1],[20,20],[20,1]],"4":[[1,1],[20,20],[20,1],[1,20]],"team":[[1,1],[1,20],[20,1],[20,20]]}},"office_large":{"N":24,"block":56,"breakable":16,"description":"これまでの 24×24 の戦場。障害物が散らばった標準の広さ。","floor":504,"id":"office_large","name":"事務所（大）","objects":{"#":{"name":"壁","type":"block"},".":{"name":"床","type":"floor"},"b":{"color":"#c8a06a","hp":1,"name":"段ボール箱","type":"breakable"},"k":{"color":"#8d7b68","hp":1,"name":"収納棚","type":"breakable"}},"rows":["........................","........................","..##................##..","..##.....######.....##..",".........k....k.........","......#..........#......","....b.#..........#.b....","...........bb...........","...##..............##...","...##....#....#....##...","......b..........b......","........................","........................","......b..........b......","...##....#....#....##...","...##..............##...","...........bb...........","....b.#..........#.b....","......#..........#......",".........k....k.........","..##.....######.....##..","..##................##..","........................","........................"],"sprites":[],"starts":{"2":[[1,11],[22,12]],"3":[[1,1],[22,22],[22,1]],"4":[[1,1],[22,22],[22,1],[1,22]],"team":[[1,1],[1,22],[22,1],[22,22]]}},"office_small":{"N":18,"block":36,"breakable":8,"description":"これまでの 18×18 の戦場。せまいので、すぐにぶつかる。","floor":280,"id":"office_small","name":"事務所（小）","objects":{"#":{"name":"壁","type":"block"},".":{"name":"床","type":"floor"},"b":{"color":"#c8a06a","hp":1,"name":"段ボール箱","type":"breakable"}},"rows":["..................","..................","..##..b....b..##..","..##..........##..","..................",".......####.......","..................","....#........#....","....#.b.##.b.#....","....#.b.##.b.#....","....#........#....","..................",".......####.......","..................","..##..........##..","..##..b....b..##..","..................",".................."],"sprites":[],"starts":{"2":[[1,8],[16,9]],"3":[[1,1],[16,16],[16,1]],"4":[[1,1],[16,16],[16,1],[1,16]],"team":[[1,1],[1,16],[16,1],[16,16]]}},"park":{"N":24,"block":0,"breakable":0,"description":"障害物のない広場。さえぎるものがなく、花火がまっすぐ届く。","floor":576,"id":"park","name":"電脳公園","objects":{".":{"color":"#e3efe0","name":"床","type":"floor"}},"rows":["........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................","........................"],"sprites":[],"starts":{"2":[[1,11],[22,12]],"3":[[1,1],[22,22],[22,1]],"4":[[1,1],[22,22],[22,1],[1,22]],"team":[[1,1],[1,22],[22,1],[22,22]]}}},"version":1}</script>
 <script id="stageAssets" type="application/json">{}</script>
 <!-- STAGE_DATA:END -->
-<script id="core" src="js/core.c4e5d534fb.js" data-part="core"></script>
-<!-- 2026-12-17 キャラクターごとのデータ(負け台詞・顔アイコンとカットインの表示調整)。中身は JSON。tools/char_editor/ で編集する(形式は docs/char_data_format.md)。
-     負け台詞は以前この場所の #lineData にあった。ゲームはこのデータだけを読み、管理ツールには依存しない -->
-<script src="data/char_lines.7d4cf93964.js" data-part="data/char_lines"></script>
-<script src="data/char_icon.7f2ae49322.js" data-part="data/char_icon"></script>
-<script src="data/char_cutin.b4d80016e6.js" data-part="data/char_cutin"></script>
-<script src="data/char_chat.dffd78fa22.js" data-part="data/char_chat"></script>
-<script src="js/render/char_tune.09f5d10e19.js" data-part="render/char_tune"></script>
-<script src="js/render/board.562557edee.js" data-part="render/board"></script>
-<script src="js/render/stage_assets.33c81d7f2a.js" data-part="render/stage_assets"></script>
-<script src="js/render/countdown_fx.5ccb8111f9.js" data-part="render/countdown_fx"></script>
-<script src="js/render/item_fx.b49297465d.js" data-part="render/item_fx"></script>
-<script src="js/game/flow.ea93d97ce0.js" data-part="game/flow"></script>
-<script src="js/game/stage_intro.70a4e30863.js" data-part="game/stage_intro"></script>
-<script src="js/input_bindings.f15ca13b64.js" data-part="input_bindings"></script>
-<script src="js/ui/result.fd60d8f233.js" data-part="ui/result"></script>
-<script src="js/ui/hud_layout.5c1c4eefa1.js" data-part="ui/hud_layout"></script>
-<script src="js/ui/stream_chat.b3e18e2dcc.js" data-part="ui/stream_chat"></script>
-<script src="js/ui/screens.aef8870b44.js" data-part="ui/screens"></script>
-<script src="js/ui/match_setup.cdb4f59bb1.js" data-part="ui/match_setup"></script>
-<script src="js/ui/howto.b132684861.js" data-part="ui/howto"></script>
-<script src="js/ui/title_news.702749d99d.js" data-part="ui/title_news"></script>
-<script src="js/ui/title_fx.facda5052d.js" data-part="ui/title_fx"></script>
-<script src="js/input.04d25fc790.js" data-part="input"></script>
-<script src="js/ui/keyconfig.91b16b1121.js" data-part="ui/keyconfig"></script>
-<script src="js/ui/settings.67cabca277.js" data-part="ui/settings"></script>
-<script src="js/ui/battle_pause.cb43f0a751.js" data-part="ui/battle_pause"></script>
-<script src="js/ui/superchat.66f0be8445.js" data-part="ui/superchat"></script>
-<script src="js/audio/se.1fd4c440a0.js" data-part="audio/se"></script>
-<script src="js/audio/crowd.a2170eb505.js" data-part="audio/crowd"></script>
-<script src="js/audio/bgm.23f530b1e2.js" data-part="audio/bgm"></script>
-<script src="js/audio/soundtrack_data.f7edb664e3.js" data-part="audio/soundtrack_data"></script>
-<script src="js/audio/soundtrack.724cf3c9b5.js" data-part="audio/soundtrack"></script>
-<script src="js/ui/soundtrack.94bbe435fb.js" data-part="ui/soundtrack"></script>
-<script src="js/audio/voice.8a1db40b13.js" data-part="audio/voice"></script>
-<script src="js/loop.116c451fd5.js" data-part="loop"></script>
-<script src="js/dev/sim.78190e887f.js" data-part="dev/sim"></script>
-<script src="js/dev/debug_play.5e0f39eed5.js" data-part="dev/debug_play"></script>
-<script src="js/dev/lab.c25e0f70e6.js" data-part="dev/lab"></script>
-<script src="js/game/practice.323f9c2fab.js" data-part="game/practice"></script>
-<script src="js/main.38d77ff7ab.js" data-part="main"></script>
+<!-- v0.26 敗者の台詞(リザルト画面で敗者が発射する)。ゲームの処理とは分けてここで管理する。今回は暫定版。
+     common:汎用の台詞(何種類でもよい) / vs:勝った相手のキャラID ごとの台詞(1つ。自分と同じキャラに負けたときは使わない)
+     選び方:汎用の台詞と、勝った相手の台詞をひとまとめにして、均等に1つ選ぶ(LOSER_LINES と pickLoserLine を参照) -->
+<script id="lineData" type="application/json">
+{
+  "cherry":   { "common": ["くやしいー！！", "もう一回！！", "ちえりは負けてないもん！"],
+                "vs": { "lemon": "すずちゃん！？", "mushroom": "イオリン！？", "ant": "ピノちゃん強い！" } },
+  "lemon":    { "common": ["おかしいなぁ！？", "なんでぇ！？", "いやいやいやいや！"],
+                "vs": { "cherry": "ちえりさん！！", "mushroom": "イオリさぁん！！", "ant": "ピノさん！？" } },
+  "mushroom": { "common": ["あれぇ～？", "楽しかったぁ！", "もっかいやろー！"],
+                "vs": { "cherry": "ちえりちゃーん！", "lemon": "すずちゃーん！", "ant": "ピノちゃーん！" } },
+  "ant":      { "common": ["ぐぬぬぬ……！", "そんなはずでは！", "次は負けませんから！"],
+                "vs": { "cherry": "ちえりお姉ちゃん！", "lemon": "すずお姉ちゃん！？", "mushroom": "ヤマトイオリィ！！" } }
+}
+</script>
+<script id="core" src="js/core.3b199aff15.js" data-part="core"></script>
+<script src="js/render/board.a26767083c.js" data-part="render/board"></script>
+<script src="js/render/stage_assets.cf3e1aad3e.js" data-part="render/stage_assets"></script>
+<script src="js/render/countdown_fx.03727ec466.js" data-part="render/countdown_fx"></script>
+<script src="js/render/item_fx.026fa1f13c.js" data-part="render/item_fx"></script>
+<script src="js/game/flow.5efe10653c.js" data-part="game/flow"></script>
+<script src="js/ui/result.fd69442f2c.js" data-part="ui/result"></script>
+<script src="js/ui/hud_layout.220a6481d5.js" data-part="ui/hud_layout"></script>
+<script src="js/ui/screens.66b5c75d8a.js" data-part="ui/screens"></script>
+<script src="js/ui/match_setup.478e68c0a6.js" data-part="ui/match_setup"></script>
+<script src="js/ui/howto.3afd970b97.js" data-part="ui/howto"></script>
+<script src="js/ui/title_news.9a26e360d6.js" data-part="ui/title_news"></script>
+<script src="js/input.b83c3d160d.js" data-part="input"></script>
+<script src="js/ui/settings.eb23021c9a.js" data-part="ui/settings"></script>
+<script src="js/audio/se.a987822dac.js" data-part="audio/se"></script>
+<script src="js/audio/bgm.3cc79de689.js" data-part="audio/bgm"></script>
+<script src="js/audio/voice.dabbb65fc8.js" data-part="audio/voice"></script>
+<script src="js/loop.851f58c6ee.js" data-part="loop"></script>
+<script src="js/dev/sim.9e10de08ad.js" data-part="dev/sim"></script>
+<script src="js/dev/debug_play.a331797d17.js" data-part="dev/debug_play"></script>
+<script src="js/dev/lab.b7221772b2.js" data-part="dev/lab"></script>
+<script src="js/main.d6f515d928.js" data-part="main"></script>
 </body>
 </html>
