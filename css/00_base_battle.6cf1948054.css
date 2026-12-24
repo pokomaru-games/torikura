@@ -1,0 +1,264 @@
+/* tric crac css/00_base_battle.css — 共通の土台・対戦画面(HUD・時間ゲージ・シャッター・アイテム表示・操作ボタン)・結果発表・カウントダウン(v0.35 の <style> 25〜245 行目を機械的に切り出し。docs/architecture.md 参照) */
+  /* v0.38 2-1 標準フォントを BIZ UDGothic(SIL OFL 1.1。assets/fonts/BIZ_UDGothic-OFL.txt)に正式採用。
+     端末に入っている同名のフォントと混ざらないよう、同梱のファイルを別名で読む。太さは 400・700 の2つ(800・900 の指定は 700 で表示) */
+  @font-face { font-family: TricBIZUDGothic; font-weight: 400; font-display: swap; src: url('../assets/fonts/BIZUDGothic-Regular.woff2') format('woff2'); }
+  @font-face { font-family: TricBIZUDGothic; font-weight: 700; font-display: swap; src: url('../assets/fonts/BIZUDGothic-Bold.woff2') format('woff2'); }
+  html {
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%; width: 100%;
+  }
+  html, body {
+    margin: 0; width: 100%; height: 100%; overflow: hidden; background: #1b1f2a; color: #eef1f8;
+    overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    font-family: TricBIZUDGothic, system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+  /* v0.38 2-1 ボタン・入力欄も標準フォントにそろえる(ブラウザの既定ではページのフォントを引き継がない) */
+  button, input, select, textarea, output { font-family: inherit; }
+  #app { position: fixed; inset: 0; touch-action: none; display: flex; flex-direction: column; align-items: center; }
+  #app.inRes { touch-action: pan-y; }
+  #app.inRes #hud, #app.inRes #pad, #app.inRes #banner .btns { touch-action: none; }
+  #hud { width: 100%; max-width: 640px; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px; padding: 6px 8px 4px; }
+  #hudMain { width: 100%; display: flex; align-items: center; gap: 6px; position: relative; }
+  /* v0.38 2-3A-2 DEBUG対戦だけの「技満」ボタン(↻ の左)と、その小さなメニュー(試合は止めない) */
+  #btnSkFill { font-size: 13px; font-weight: 800; padding: 0; flex: none; background: #5a3f7a; }
+  #btnSkFill[hidden], #skFillMenu[hidden] { display: none; }
+  #skFillMenu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: rgba(20,24,36,.94); box-shadow: 0 4px 12px rgba(0,0,0,.45); }
+  #skFillMenu button { min-width: 56px; height: 32px; border: none; border-radius: 8px; background: #3a4359; color: #eef1f8; font-size: 14px; font-weight: 700; cursor: pointer; }
+  #skFillMenu button:disabled { opacity: .4; cursor: default; }
+  .chip { background: #2a3142; border-radius: 10px; padding: 6px 8px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  #gauge { flex: 1; height: 28px; border-radius: 8px; overflow: hidden; display: flex; background: #3a4359; position: relative; border: 1px solid rgba(255,255,255,.12); box-sizing: border-box; }
+  #gBars { position: absolute; inset: 0; display: flex; z-index: 0; } #gBars .gap { flex: 1; } /* 1対1:[自分][空き][相手]、多人数:[自分][CPU1][CPU2][CPU3][空き] */
+  #gauge span { position: absolute; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.75); z-index: 1; pointer-events: none; display: inline-flex; align-items: center; gap: 4px; }
+  .hudCharIc { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: var(--cc, #3a4359); border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.55); flex: none; vertical-align: middle; }
+  .pmark .hudCharIc { width: 17px; height: 17px; margin-right: 3px; border-width: 1px; }
+  /* v0.33 金属製シャッター(塗り率バー・数値を上から下へ覆う。時間ゲージ・操作ボタン・盤面は覆わない) */
+  #gShutter {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    transform: translateY(-100%); will-change: transform;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,.24) 100%),
+      repeating-linear-gradient(to bottom, #7a869e 0px, #929fb8 1.5px, #5d687e 4.5px, #2f3646 5.5px, #2f3646 6px);
+    border-bottom: 3px solid #1e2330;
+    box-shadow: inset 0 -2px 0 rgba(255,255,255,.28), 0 3px 6px rgba(0,0,0,.55);
+    box-sizing: border-box;
+  }
+  #gauge.slam { animation: shutterSlam var(--slam-dur, 220ms) ease-out; }
+  #app.calm #gauge.slam { animation: none; }
+  @keyframes shutterSlam {
+    0% { transform: translateY(0); }
+    22% { transform: translateY(var(--slam-amp, 2.5px)); }
+    50% { transform: translateY(calc(var(--slam-amp, 2.5px) * -0.55)); }
+    78% { transform: translateY(calc(var(--slam-amp, 2.5px) * 0.25)); }
+    100% { transform: translateY(0); }
+  }
+  /* 終盤の勝敗非表示:シャッター完全閉鎖後は塗り率バー・数値を遮断し、キャラ印のみ表示(v0.38 中央の文字(「? VS ?」・4人戦の「? 順位はヒミツ ?」)は廃止して空欄) */
+  #gauge #gQ { left: 0; right: 0; justify-content: center; text-align: center; display: none; letter-spacing: .08em; z-index: 3 !important; }
+  #gauge.secret #gBars { display: none; }
+  #gauge.secret #gBt, #gauge.secret #gPt { z-index: 3; }
+  #gauge.secret #gQ { display: flex; }
+  /* v0.38 残り11秒から TIME OVER! まで、ゲージの中央(旧「? VS ?」の位置)に HURRY UP! を出す。画像が読めないときは文字 */
+  #gauge #gHurry { left: 0; right: 0; justify-content: center; display: none; z-index: 4 !important; height: 100%; }
+  #gauge.hurry #gHurry { display: flex; }
+  #gauge.hurry #gQ { visibility: hidden; }
+  #gHurry img { height: 100%; width: auto; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); animation: hurryPulse .9s ease-in-out infinite; }
+  #gHurry b { display: none; font-size: 14px; font-weight: 900; letter-spacing: .06em; color: #ffd23a; -webkit-text-stroke: .6px #5a2a00; }
+  #gHurry.noImg img { display: none; }
+  #gHurry.noImg b { display: inline; }
+  #app.calm #gHurry img { animation: none; }
+  @keyframes hurryPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  /* v0.33 横長時間ゲージ(盤面上部に配置し、塗り率バーとは明確に区別する) */
+  #timeGauge {
+    width: 100%; height: var(--time-h, 12px); border-radius: 999px; overflow: hidden; position: relative;
+    background: #141925; border: 1.5px solid #4c5772; box-shadow: inset 0 2px 4px rgba(0,0,0,.55); box-sizing: border-box;
+  }
+  #timeFill {
+    width: 100%; height: 100%; border-radius: inherit; transform-origin: left center; transform: scaleX(1); will-change: transform;
+    background-color: #2ed573;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,0) 55%, rgba(0,0,0,.2) 100%);
+    transition: background-color .22s ease;
+  }
+  #app.calm #timeFill { transition: none; }
+  #rGauge { width: min(80%, 320px); height: 18px; border-radius: 9px; overflow: hidden; display: flex; background: #3a4359; margin: 2px 0 8px; }
+  #rGauge div { width: 0; transition: width 1.4s cubic-bezier(.2,.8,.2,1); } #rGauge .gap { flex: 1; transition: none; }
+  #pcount .opts { display: flex; gap: 6px; } #pcount .opt { flex: 1; }
+  .side .line { font-size: 12px; margin-top: 6px; opacity: .9; }
+  #gBt { left: 8px; } #gPt { right: 8px; }
+  .hbtn { background: #3a4359; color: #eef1f8; border: none; border-radius: 10px; font-size: 18px; width: 40px; height: 34px; cursor: pointer; }
+  #stageWrap { position: relative; }
+  /* v0.20 アイテム:自分の効果の一覧(盤面の外。横長は右・縦長は上)と、自分が取ったときの通知(盤面の下の真ん中に固定。上の右にはミニマップがあるため) */
+  #itemBar { position: absolute; display: none; gap: 4px; pointer-events: none; z-index: 2; }
+  #itemBar.atSide { left: calc(100% + 8px); top: 0; flex-direction: column; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; } /* 盤面の高さ(max-height)を超えたら次の列へ */
+  #itemBar.atTop { left: 0; bottom: calc(100% + 4px); flex-direction: row; flex-wrap: nowrap; align-items: center; }
+  #itemBar.on { display: flex; }
+  #itemBar .it { display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 7px 0 3px; border-radius: 8px; background: rgba(20,24,36,.78); color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  #itemBar .it img { width: 24px; height: 24px; display: block; }
+  #itemBar .it.blink { opacity: .4; }
+  /* 縦長(盤面の上):幅が狭いので、アイコンの右下に残り秒の数字を重ねる形にする(7つ並んでも1行に収まる) */
+  #itemBar.atTop { gap: 3px; }
+  #itemBar.atTop .it { position: relative; width: 28px; padding: 0; background: none; justify-content: center; }
+  #itemBar.atTop .it img { width: 28px; height: 28px; }
+  #itemBar.atTop .it span { position: absolute; right: -3px; bottom: -3px; min-width: 14px; padding: 0 3px; border-radius: 7px; background: rgba(20,24,36,.9); font-size: 11px; line-height: 14px; text-align: center; }
+  #itemNote { position: absolute; left: 50%; bottom: 10px; transform: translate(-50%, 6px); display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 5px; border-radius: 10px; background: rgba(20,24,36,.82); color: #fff; font-size: 15px; font-weight: 800; white-space: nowrap; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .25s, transform .25s; }
+  #itemNote.on { opacity: 1; transform: translate(-50%, 0); }
+  #itemNote img { width: 30px; height: 30px; display: block; }
+  canvas { display: block; border-radius: 8px; }
+  #pad { flex: 1; width: 100%; max-width: 640px; position: relative; min-height: 110px; }
+  #fireBtn {
+    position: absolute; right: 22px; bottom: max(22px, env(safe-area-inset-bottom)); width: 104px; height: 104px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe27a, #ffb21e 60%, #e48a00);
+    box-shadow: 0 6px 0 #a35f00, 0 10px 18px rgba(0,0,0,.4);
+    display: flex; align-items: center; justify-content: center; color: #4a2a00; font-weight: 800; font-size: 17px;
+  }
+  #fireBtn.down { transform: translateY(5px); box-shadow: 0 1px 0 #a35f00, 0 4px 10px rgba(0,0,0,.4); }
+  #fireBtn.deny { animation: deny .25s; }
+  /* v0.13 停止中・無敵中で花火を置けない間は灰色(残り数があっても置けないことが分かるように) */
+  #fireBtn.locked { background: radial-gradient(circle at 35% 30%, #d6d9e0, #9aa1b0 60%, #707788); box-shadow: 0 6px 0 #4b5160, 0 10px 18px rgba(0,0,0,.4); color: #2a2f3a; font-size: 14px; text-align: center; }
+  /* v0.30 リザルト敗北時の「負け惜しみ」ボタン・勝敗/リザルト時の非表示 */
+  #fireBtn.taunt { font-size: 15px; line-height: 1.15; text-align: center; padding: 0 6px; box-sizing: border-box; }
+  #fireBtn.off, #fwCount.off { display: none; }
+  /* v0.38 2-3A-2 技ボタン(花火ボタンの左。技が無いときは出さない)。ボタンの中に下からたまるゲージ(--g=0〜1)。満タンで光る。使えない間は暗くする */
+  #skillBtn { position: absolute; right: 142px; bottom: max(30px, calc(env(safe-area-inset-bottom) + 8px)); width: 76px; height: 76px; border-radius: 50%; overflow: hidden;
+    background: #2b3250; box-shadow: 0 5px 0 #161b2e, 0 8px 14px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 20px; --g: 0; touch-action: none; user-select: none; }
+  #skillBtn .sg { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--g) * 100%); background: linear-gradient(#7fd0ff, #3d8bff); }
+  #skillBtn b { position: relative; z-index: 1; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  #skillBtn.full .sg { background: linear-gradient(#fff3a6, #ffc21e); }
+  #skillBtn.full:not(.dim) { animation: skillGlow .8s ease-in-out infinite alternate; }
+  #skillBtn.dim { filter: grayscale(.6) brightness(.75); }
+  #skillBtn.down { transform: translateY(4px); box-shadow: 0 1px 0 #161b2e, 0 4px 10px rgba(0,0,0,.4); }
+  #skillBtn.off { display: none; }
+  @keyframes skillGlow { from { box-shadow: 0 5px 0 #161b2e, 0 0 6px 2px rgba(255,214,80,.55); } to { box-shadow: 0 5px 0 #161b2e, 0 0 16px 6px rgba(255,214,80,.95); } }
+  /* v0.38 2-3A-2 技のカットイン(盤面の上端から下へ積む。1枠=盤面の高さの1/12で、4枠で約1/3)。目元はキャラの正面の絵を切り出す */
+  #skillCut { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; pointer-events: none; z-index: 3; }
+  #skillCut .cut { display: flex; align-items: center; justify-content: space-between; overflow: hidden; color: #fff; font-weight: 800; white-space: nowrap;
+    border-top: 2px solid rgba(255,255,255,.85); border-bottom: 2px solid rgba(255,255,255,.85); box-sizing: border-box; animation: skillCut var(--cutSec, .38s) linear forwards; }
+  #skillCut .eye { height: 100%; flex: none; background-repeat: no-repeat; image-rendering: pixelated; }
+  #skillCut .nm { padding: 0 10px; text-shadow: 0 1px 2px rgba(0,0,0,.7); overflow: hidden; text-overflow: clip; }
+  #skillCut .nm.two { white-space: normal; line-break: anywhere; line-height: 1.05; padding: 0 6px; } /* v0.38 2-3C 長い技名(S04)が 1 行に入らない狭い画面では 2 行(省略しない) */
+  @keyframes skillCut { 0% { transform: translateX(-100%); opacity: .4; } 21% { transform: none; opacity: 1; } 74% { transform: none; opacity: 1; } 100% { transform: translateX(8%); opacity: 0; } }
+  @keyframes deny { 25% { margin-right: -6px; } 75% { margin-right: 6px; } }
+  #fwCount { position: absolute; left: 50%; transform: translateX(-50%); top: 8px; font-size: 14px; opacity: .85; white-space: nowrap; pointer-events: none; }
+  /* v0.31 左下の薄いスティックガイド(方式A・試合中・非操作中のみ薄く表示し、操作を妨げない) */
+  #stickGuide { position: absolute; left: 22px; bottom: max(22px, env(safe-area-inset-bottom)); width: 96px; height: 96px; border-radius: 50%;
+    border: 2px dashed rgba(255,255,255,.18); background: rgba(255,255,255,.04); pointer-events: none;
+    display: flex; align-items: center; justify-content: center; transition: opacity .15s; }
+  #stickGuide span { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.14); display: block; }
+  #stickGuide.off { opacity: 0; }
+  #stickGuide.hide { display: none; }
+  .stick { position: fixed; pointer-events: none; border-radius: 50%; display: none; z-index: 4; }
+  #stickBase { width: 110px; height: 110px; margin: -55px 0 0 -55px; border: 3px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); }
+  #stickKnob { width: 52px; height: 52px; margin: -26px 0 0 -26px; background: rgba(255,255,255,.45); }
+  #banner { position: absolute; inset: 0; display: none; align-items: center; justify-content: flex-start; flex-direction: column;
+    background: rgba(15,18,28,.8); border-radius: 8px; text-align: center; font-weight: 800; overflow: hidden; padding: 8px; box-sizing: border-box; }
+  #banner .bnBody { flex: 1 1 0; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; -webkit-overflow-scrolling: touch; }
+  #banner .bnBody::before, #banner .bnBody::after { content: ''; flex: 1 0 0; }
+  #banner .big { font-size: 34px; margin-bottom: 6px; }
+  #bnSub .small { font-size: 12px; opacity: .85; } #banner .sub { font-size: 15px; opacity: .9; margin-top: 4px; line-height: 1.5; }
+  #banner .btns { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px;
+    padding: 8px 4px 2px; border-top: 1px solid rgba(255,255,255,.12); background: rgba(15,18,28,.92); width: 100%; box-sizing: border-box; } /* 結果表示領域(.bnBody)と分離し、狭い画面でも重ならない下段固定 */
+  /* v0.8 結果発表の演出。段階ごとに見せる部品を切り替える(showParts) */
+  #banner { z-index: 2; transition: background-color .4s; }
+  #banner.pre { background: rgba(15,18,28,.3); } /* 発表前は盤面が見えるよう薄く */
+  #banner .off { display: none !important; }
+  #bnBig.announce { color: #ffe27a; animation: annIn .5s ease-out both; }
+  #bnBig.roll { color: #ffe27a; animation: annPulse .5s ease-in-out infinite alternate; }
+  #bnBig.reveal { animation: revIn .45s cubic-bezier(.2,1.6,.4,1) both; }
+  #bnWin { font-size: 17px; margin-bottom: 4px; line-height: 1.6; }
+  #bnMe { font-size: 16px; margin-bottom: 6px; color: #ffe27a; }
+  #bnSub { font-size: 14px !important; }
+  #bnDetail { font-size: 12px; opacity: .85; margin-top: 6px; line-height: 1.55; font-weight: 700; }
+  .fadeIn { animation: fadeIn .8s ease-out both; }
+  .me { text-decoration: underline; text-decoration-color: #ffe27a; text-underline-offset: 3px; }
+  @keyframes annIn { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: none; } }
+  @keyframes annPulse { 0% { transform: scale(1); } 100% { transform: scale(1.07); } }
+  @keyframes revIn { 0% { opacity: 0; transform: scale(1.9); } 100% { opacity: 1; transform: none; } }
+  @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+  #fxTop { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; } /* v0.26 リザルトの背景(バナーの後ろ) */
+  #fxLines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; } /* v0.30 敗者の飛び出す台詞(バナー・黒帯の前面に描き、pointer-events:none で操作を遮らない) */
+  #banner.lit { background: rgba(15,18,28,.4); } /* 公開の瞬間は花火が見えるよう薄め。詳細で濃くする */
+  /* v0.26/v0.30 リザルト:背景は #fxTop(バナーの後ろ)、敗者の台詞は #fxLines(バナーの前面)に描く */
+  #banner.res { background: transparent; }
+  #bnHero { display: block; margin: 0 auto 2px; }
+  #bnHero.bob { animation: heroBob 1.4s ease-in-out infinite alternate; }
+  @keyframes heroBob { 0% { transform: translateY(0); } 100% { transform: translateY(-7px); } }
+  #app.calm #bnHero.bob { animation: none; }
+  #bnBig.win { font-size: clamp(22px, 7.4vw, 38px); line-height: 1.2; -webkit-text-stroke: 1px rgba(0,0,0,.55); text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 0 12px rgba(0,0,0,.45); }
+  #bnWin small { font-size: 12px; opacity: .85; }
+  #banner > *, #banner .bnBody > *, #banner .bnLeft > *, #banner .bnRight > * { flex-shrink: 0; } /* 中身が盤面より高いときに、display:contents 配下のゲージなどが縮んで消えないように(そのときは .bnBody 内だけ縦スクロール) */
+  #banner .bnLeft, #banner .bnRight { display: contents; } /* 通常(縦画面・PC)は従来どおり1列中央 */
+  /* v0.34 スマホ縦リザルト: 正式名称折り返しでも初期表示で両チームの陣地率まで収め、ボタン列と重ならない構成 */
+  @media (max-width: 480px) {
+    #app:not(.land) #banner { padding: 6px 6px 4px; }
+    #app:not(.land) #bnBig.win { font-size: clamp(18px, 5.4vw, 24px); line-height: 1.15; margin-bottom: 2px; }
+    #app:not(.land) #bnWin { font-size: 14px; line-height: 1.3; margin-bottom: 2px; }
+    #app:not(.land) #bnWin small { display: block; font-size: 11px; line-height: 1.25; margin-top: 1px; }
+    #app:not(.land) #rGauge { width: min(88%, 320px); height: 12px; margin: 2px 0 4px; }
+    #app:not(.land) #bnSub { font-size: 13px !important; line-height: 1.35; margin-top: 2px; }
+    #app:not(.land) #banner .btns { gap: 6px; padding: 6px 2px 2px; margin-top: 2px; }
+    #app:not(.land) #banner .btns button { padding: 7px 10px; font-size: 13px; border-radius: 8px; }
+  }
+  @media (max-width: 359px) {
+    #app:not(.land) #bnBig.win { font-size: 17px; }
+    #app:not(.land) #bnWin { font-size: 13px; }
+    #app:not(.land) #bnWin small { font-size: 10.5px; }
+    #app:not(.land) #bnSub { font-size: 12px !important; line-height: 1.3; }
+    #app:not(.land) #banner .btns { gap: 5px; padding: 5px 0 1px; }
+    #app:not(.land) #banner .btns button { padding: 6px 8px; font-size: 12px; }
+  }
+  /* v0.31 スマホ横画面(高さ520px以下・幅560px以上):左=移動操作・中央=最大化盤面・右=花火設置、リザルトは横幅活用の2カラムワイド表示 */
+  #app.land #hud { max-width: 100%; padding: 4px 10px 2px; gap: 3px; }
+  #app.land #gauge { height: 24px; }
+  #app.land .hbtn { height: 28px; width: 36px; font-size: 16px; }
+  #app.land #timeGauge { height: var(--time-h-land, 9px); }
+  #app.land #stageWrap { margin-top: 2px !important; }
+  #app.land #pad { position: fixed; left: 0; right: 0; top: var(--hud-h, 48px); bottom: 0; max-width: none; min-height: 0; flex: none; pointer-events: none; z-index: 4; }
+  #app.land #fireBtn { pointer-events: auto; width: 92px; height: 92px; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); font-size: 16px; }
+  #app.land #fireBtn.taunt { font-size: 14px; }
+  #app.land #skillBtn { pointer-events: auto; width: 68px; height: 68px; right: calc(max(16px, env(safe-area-inset-right)) + 104px); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 12px); font-size: 18px; } /* v0.38 2-3A-2 */
+  #app.land #fwCount { left: auto; transform: none; top: auto; right: max(12px, env(safe-area-inset-right)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 100px);
+    width: 100px; text-align: center; font-size: 12px; line-height: 1.25; white-space: normal; }
+  #app.land #stickGuide { left: max(18px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: 92px; height: 92px; }
+  #app.land #banner { position: fixed; left: 0; right: 0; top: var(--hud-h, 48px); bottom: 0; border-radius: 0; z-index: 2; padding: 10px 20px; }
+  #app.land #banner.res { background: rgba(15,18,28,.86); flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; }
+  #app.land #banner.res.hasTaunt { padding-right: 124px; }
+  #app.land #banner.res .bnBody { flex-direction: row; align-items: center; justify-content: center; gap: 20px; }
+  #app.land #banner.res .bnBody::before, #app.land #banner.res .bnBody::after { display: none; }
+  #app.land #banner.res .bnLeft { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 0 42%; min-width: 0; }
+  #app.land #banner.res .bnRight { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-width: 0; max-width: 420px; }
+  #app.land #banner.res #bnBig.win { font-size: clamp(18px, 3.4vw, 30px); margin-bottom: 3px; }
+  #app.land #banner.res #bnWin { font-size: 14px; line-height: 1.3; margin-bottom: 2px; }
+  #app.land #banner.res #bnWin small { display: block; font-size: 11px; line-height: 1.25; margin-top: 1px; }
+  #app.land #banner.res #rGauge { width: 100%; max-width: 320px; }
+  #app.land #banner.res .btns { background: transparent; border-top-color: rgba(255,255,255,.12); padding: 6px 0 0; margin-top: 0; }
+  #app.land #banner.res .btns button { padding: 8px 12px; font-size: 14px; }
+  #app.land #banner.res #bnDetail { max-height: 110px; overflow-y: auto; width: 100%; }
+  @media (max-height: 360px) {
+    #app.land #banner { padding: 6px 14px; }
+    #app.land #banner.res { gap: 4px; }
+    #app.land #banner.res .btns { padding: 4px 0 0; }
+    #app.land #banner.res .btns button { padding: 6px 10px; font-size: 13px; }
+  }
+  .resGrid { display: grid; grid-template-columns: auto auto; gap: 2px 14px; justify-content: center; text-align: left; } /* 3〜4人の割合は2列 */
+  #banner { text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+  /* 動きを抑える設定:ズーム・拡大縮小をやめて短いフェードにする */
+  #app.calm #cd.finish { animation: fadeIn .3s both; scale: 1; }
+  #app.calm #cd.finishOut { animation: fadeOut .4s both; }
+  #app.calm #bnBig.announce, #app.calm #bnBig.reveal { animation: fadeIn .35s both; }
+  #app.calm #bnBig.roll { animation: none; }
+  #app.calm #rGauge div { transition: width .4s linear; }
+  #stageWrap.fade { animation: fadeIn .4s both; }
+  #banner .btns button { border: none; border-radius: 10px; padding: 10px 14px; font-size: 15px; font-weight: 800; background: #3a4359; color: #eef1f8; cursor: pointer; }
+  #banner .btns button.main { background: #ffb21e; color: #4a2a00; }
+  .pmark { display: inline-block; padding: 0 6px; border-radius: 6px; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.7); }
+  /* カウントダウン表示(盤面の上。操作を遮らない) */
+  #cd { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; white-space: nowrap; /* v0.38 代替文字は1行(幅は flashCd が盤面に収める) */
+    font-weight: 900; color: #fff; -webkit-text-stroke: 3px #1b1f2a; paint-order: stroke fill; text-shadow: 0 4px 12px rgba(0,0,0,.45); opacity: 0; }
+  #cd.start { font-size: 88px; animation: cdPop .95s ease-out forwards; }
+  #cd.go { font-size: 60px; color: #ffe27a; animation: cdPop .9s ease-out forwards; }
+  #cd.end { font-size: 72px; animation: cdSoft .95s ease-out forwards; }
+  #cd.finish { font-size: 56px; color: #ffe27a; animation: cdHold 1.4s ease-out forwards; }
+  @keyframes cdPop { 0% { opacity: 0; scale: 1.6; } 15% { opacity: 1; scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; scale: .9; } }
+  @keyframes cdSoft { 0% { opacity: 0; scale: 1.3; } 15% { opacity: .55; scale: 1; } 70% { opacity: .5; } 100% { opacity: 0; } }
+  @keyframes cdHold { 0% { opacity: 0; scale: 1.5; } 15% { opacity: 1; scale: 1; } 100% { opacity: 1; } }
+  #cd.finishOut { font-size: 56px; color: #ffe27a; animation: cdOut .45s ease-in both; }
+  @keyframes cdOut { 0% { opacity: 1; scale: 1; translate: 0 0; } 100% { opacity: 0; scale: .7; translate: 0 -40px; } }
+  @keyframes fadeOut { 0% { opacity: 1; } 100% { opacity: 0; } }
