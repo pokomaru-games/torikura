@@ -1,0 +1,215 @@
+/* tric crac css/10_title.css — タイトル画面・音響切替ボタン(v0.35 の <style> 246〜354 行目を機械的に切り出し。docs/architecture.md 参照) */
+  /* タイトル・キャラ選択 */
+  .screen { position: fixed; inset: 0; background: #1b1f2a; display: none; overflow-y: auto; touch-action: pan-y; z-index: 5; }
+  .screen .inner { max-width: 520px; margin: 0 auto; padding: 18px 14px 32px; box-sizing: border-box; }
+  #title .inner { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
+    position: relative; padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  /* 2026-12-17 UIデザイン統一 第一弾:タイトルはネオン・競技大会風(css/01_ui_kit.css の変数と tc- の部品を使う)。
+     背景は縦画面用・横画面用の写真を縦横比を保ったまま cover で敷き(引き伸ばさない)、読めない場合も基本背景色と暗いグラデーションで成り立つ。
+     発光は静止の box-shadow・drop-shadow だけ(動き続けるアニメーションは使わない)。
+     背景の写真は起動が終わってから(html から tc-boot が外れてから)読み込む。起動中に読むと、遅い回線で
+     起動に必要なフォントと帯域を取り合い、タイトルが出るまでが遅くなったため(docs/title_ui1_report.md)。 */
+  #title { background-color: var(--tc-bg); color: var(--tc-text);
+    background-image: linear-gradient(180deg, rgba(10, 17, 40, .05) 0%, rgba(10, 17, 40, .12) 45%, rgba(10, 17, 40, .62) 100%);
+    background-repeat: no-repeat; background-size: cover; background-position: center top; }
+  html:not(.tc-boot) #title {
+    background-image: linear-gradient(180deg, rgba(10, 17, 40, .05) 0%, rgba(10, 17, 40, .12) 45%, rgba(10, 17, 40, .62) 100%),
+      url("../assets/ui/title_bg_portrait.webp");
+    background-repeat: no-repeat; background-size: cover; background-position: center top;
+  }
+  @media (min-aspect-ratio: 1/1) {
+    #title { background-position: center center; }
+    html:not(.tc-boot) #title {
+      background-image: linear-gradient(180deg, rgba(10, 17, 40, .1) 0%, rgba(10, 17, 40, .2) 50%, rgba(10, 17, 40, .66) 100%),
+        url("../assets/ui/title_bg_landscape.webp");
+      background-position: center center;
+    }
+  }
+  .titleHero { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .titleMenu { width: min(100%, 340px); display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .logoBox { margin: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: inherit; }
+  /* ロゴの縦横比は 2:1(1000×500)。幅だけを決め、高さは auto で比を保つ。暗い背景でも縁が沈まないよう細い明るい縁取りを足す */
+  .logoImg { width: min(100%, 460px); height: auto; aspect-ratio: 2 / 1; display: block;
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, .8)) drop-shadow(0 0 12px rgba(0, 240, 255, .22)); }
+  .logoFallback { display: none; }
+  .logoBox.noLogo .logoImg { display: none; }
+  .logoBox.noLogo .logoFallback { display: block; }
+  /* 新ロゴは読みがなを含むので、ロゴが出ている間は文字の読みがなを出さない(読めないときだけ出す) */
+  .logoBox:not(.noLogo) .yomi { display: none; }
+  .yomi { font-size: 16px; font-weight: 700; letter-spacing: .2em; color: var(--tc-text); }
+  #title .unofficial { opacity: 1; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--tc-gold-text); text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+  /* メニュー:主要(あそぶ)は金、ほかはネオン枠。地は少し透ける濃紺で背景の会場を感じさせる */
+  #title .tMenuBtn { width: 100%; min-height: 56px; font-size: 20px; }
+  #title .tc-btn--neon { --tc-btn-bg: rgba(14, 22, 52, .9); }
+  #title #tPlay { min-height: 62px; font-size: 22px; letter-spacing: .1em; overflow: hidden; z-index: 1; }
+  /* 「あそぶ」のきらめき(静止)。左上と右下に小さな四芒星 */
+  #title #tPlay::before, #title #tPlay::after {
+    content: ''; position: absolute; width: 16px; height: 16px; pointer-events: none; opacity: .9;
+    background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0 12 8 20 10 12 12 10 20 8 12 0 10 8 8Z' fill='%23fffbe6'/%3E%3C/svg%3E");
+  }
+  #title #tPlay::before { left: 14px; top: 9px; }
+  #title #tPlay::after { right: 16px; bottom: 9px; width: 12px; height: 12px; }
+  #title .tc-btn__icon { font-size: 1.05em; }
+  /* SOUND ON/OFF(1つ。一括ミュートと同じ値)。色と文字の両方で ON/OFF が分かる */
+  .titleAudio { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 340px); margin-top: 2px; }
+  #title .tSoundBtn {
+    --tc-btn-bg: rgba(16, 27, 58, .88); min-width: 180px; gap: 10px; padding: 6px 20px;
+    border-color: rgba(143, 160, 197, .55); letter-spacing: .08em;
+  }
+  #title .tSoundBtn .taIcon { font-size: 19px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+  #title .tSoundBtn .taLbl { font-size: 15px; font-weight: 800; }
+  #title .tSoundBtn.is-on { border-color: rgba(0, 240, 255, .7); box-shadow: var(--tc-glow-cyan); }
+  #title .tSoundBtn.is-on .taVal { background: var(--tc-cyan); color: var(--tc-bg); }
+  #title .tSoundBtn.is-off .taVal { background: rgba(143, 160, 197, .24); color: #C9D3EA; }
+  /* ===== 2026-12-17 追加改修:動的演出(js/ui/title_fx.js。強さ・頻度・速さは TITLE_FX で調整し、start のときに下の変数へ渡す) =====
+     層の順:背景(#title) < 演出 .tfx(z-index 0・操作を受けない) < 画面の中身 .inner(z-index 1)。
+     演出は #title.tfxOn のときだけ表示・動作する(タイトル以外・隠れたタブ・動きを減らす設定では JS が tfxOn を外す) */
+  #title .inner { z-index: 1; }
+  #title .tfx { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; display: none; opacity: 0; }
+  #title.tfxOn .tfx { display: block; animation: tfxFadeIn var(--tfx-fade, 900ms) ease-out forwards; }
+  @keyframes tfxFadeIn { to { opacity: 1; } }
+  .tfxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* スポットライト:絵の照明の位置から吊るした円すい。JS が位置・長さ・向き(--tfx-rot)・色(--tfx-rgb)を入れる */
+  .tfxBeam { position: absolute; transform-origin: 50% 0; will-change: transform;
+    background: conic-gradient(from 171deg at 50% 0%, rgba(var(--tfx-rgb, 0, 240, 255), 0) 0deg, rgba(var(--tfx-rgb, 0, 240, 255), var(--tfx-beam-alpha, .12)) 5deg,
+      rgba(var(--tfx-rgb, 0, 240, 255), var(--tfx-beam-alpha, .12)) 13deg, rgba(var(--tfx-rgb, 0, 240, 255), 0) 18deg, rgba(var(--tfx-rgb, 0, 240, 255), 0) 360deg);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .6) 55%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .6) 55%, transparent 100%);
+    transform: rotate(var(--tfx-rot, 0deg)); }
+  #title.tfxOn .tfxBeam { animation: tfxSwing var(--tfx-beam-period, 12s) ease-in-out infinite alternate; }
+  #title.tfxOn .tfxBeam + .tfxBeam { animation-delay: calc(var(--tfx-beam-period, 12s) * -0.5); }
+  @keyframes tfxSwing {
+    from { transform: rotate(calc(var(--tfx-rot, 0deg) - var(--tfx-beam-swing, 6deg))); }
+    to { transform: rotate(calc(var(--tfx-rot, 0deg) + var(--tfx-beam-swing, 6deg))); }
+  }
+  /* 光の帯(数秒に一度、JS が Web Animations で横切らせる。ふだんは画面の外) */
+  .tfxBand { position: absolute; top: -10%; left: 0; width: 34vw; height: 120%; opacity: 0; will-change: transform, opacity;
+    background: linear-gradient(90deg, transparent 0%, rgba(0, 240, 255, var(--tfx-band-alpha, .16)) 38%, rgba(255, 255, 255, calc(var(--tfx-band-alpha, .16) * .5)) 50%,
+      rgba(255, 0, 127, var(--tfx-band-alpha, .16)) 62%, transparent 100%); }
+  /* 「あそぶ」の穏やかな発光(ボタンの外側だけ。ボタンの位置・大きさは変えない)。
+     発光はボタンの子にせず、囲み .tPlayWrap の同じ升目に重ねる(子にするとボタンの scrollWidth が広がり、文字切れの検査に掛かるため) */
+  .tPlayWrap { display: grid; }
+  .tPlayWrap > * { grid-area: 1 / 1; }
+  .tPlayHalo { position: relative; border-radius: 12px; pointer-events: none;
+    box-shadow: 0 0 20px 6px rgba(255, 184, 0, .55); opacity: var(--tfx-halo-min, .28); }
+  #title.tfxOn .tPlayHalo { animation: tfxHalo var(--tfx-halo-period, 2.8s) ease-in-out infinite alternate; }
+  @keyframes tfxHalo { from { opacity: var(--tfx-halo-min, .28); } to { opacity: var(--tfx-halo-max, .85); } }
+  @media (prefers-reduced-motion: reduce) {
+    #title .tfx { display: none !important; }
+    #title .tPlayHalo { animation: none !important; opacity: .5; }
+  }
+  /* 2026-12-22 Ver.0.2.4 第一弾:OPシームレス遷移完了後のタイトルUI順次フェードイン（ロゴ → メニュー → サウンド → フッター） */
+  @keyframes tcTitleUiIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  html.tc-title-reveal #title .titleHero,
+  html.tc-title-reveal #title .titleMenu > *,
+  html.tc-title-reveal #title .titleAudio,
+  html.tc-title-reveal #title .titleFoot {
+    animation: tcTitleUiIn var(--op-reveal-dur, 420ms) cubic-bezier(.2, .85, .3, 1) both;
+  }
+  html.tc-title-reveal #title .titleHero { animation-delay: var(--op-logo-delay, 60ms); }
+  html.tc-title-reveal #title .titleMenu > :nth-child(1) { animation-delay: var(--op-menu-delay, 220ms); }
+  html.tc-title-reveal #title .titleMenu > :nth-child(2) { animation-delay: calc(var(--op-menu-delay, 220ms) + var(--op-menu-step, 70ms)); }
+  html.tc-title-reveal #title .titleMenu > :nth-child(3) { animation-delay: calc(var(--op-menu-delay, 220ms) + var(--op-menu-step, 70ms) * 2); }
+  html.tc-title-reveal #title .titleMenu > :nth-child(4) { animation-delay: calc(var(--op-menu-delay, 220ms) + var(--op-menu-step, 70ms) * 3); }
+  html.tc-title-reveal #title .titleMenu > :nth-child(5) { animation-delay: calc(var(--op-menu-delay, 220ms) + var(--op-menu-step, 70ms) * 4); }
+  html.tc-title-reveal #title .titleAudio { animation-delay: calc(var(--op-menu-delay, 220ms) + var(--op-menu-step, 70ms) * 5); }
+  html.tc-title-reveal #title .titleFoot { animation-delay: calc(var(--op-menu-delay, 220ms) + var(--op-menu-step, 70ms) * 6); }
+  @media (prefers-reduced-motion: reduce) {
+    html.tc-title-reveal #title .titleHero,
+    html.tc-title-reveal #title .titleMenu > *,
+    html.tc-title-reveal #title .titleAudio,
+    html.tc-title-reveal #title .titleFoot { animation: none !important; opacity: 1; transform: none; }
+  }
+  /* PC など広くて高い画面は、ロゴとメニューを一回り大きく */
+  @media (min-width: 900px) and (min-height: 760px) {
+    .logoImg { width: min(100%, 540px); }
+    .titleMenu { width: min(100%, 380px); }
+  }
+  /* フッターが2行に折り返す幅では、下の余白を広げてボタンに重ねない */
+  @media (max-width: 399px) {
+    #title .inner { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  }
+  /* 縦に短い画面(スマホ縦の小型・PC の低いウィンドウ)は詰める */
+  @media (max-height: 700px) and (orientation: portrait), (max-height: 640px) and (min-width: 481px) {
+    #title .inner { gap: 10px; }
+    .logoImg { width: min(100%, 380px); }
+    .titleMenu { gap: 10px; }
+    #title .tMenuBtn { min-height: 50px; font-size: 18px; }
+    #title #tPlay { min-height: 54px; font-size: 20px; }
+  }
+  @media (max-width: 359px) {
+    #title .inner { gap: 10px; }
+    .titleHero { gap: 4px; }
+    .titleMenu { gap: 9px; }
+    #title .tMenuBtn { min-height: 48px; padding: 8px 14px; font-size: 17px; }
+    #title #tPlay { min-height: 52px; font-size: 19px; }
+    .titleAudio { gap: 6px; width: 100%; }
+    #title .tSoundBtn { min-width: 150px; padding: 6px 12px; gap: 6px; }
+    #title .tSoundBtn .taLbl { font-size: 13px; }
+  }
+  /* スマホ横画面タイトル: 左にタイトルロゴ・右にメニュー・右上にサウンドボタン(通常サイズはスクロール不要、極小画面は自動スクロール) */
+  @media (orientation: landscape) and (max-height: 539px) and (min-width: 480px) {
+    #title .inner {
+      max-width: 860px; width: 100%; min-height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.8fr);
+      grid-template-rows: auto 1fr auto;
+      column-gap: clamp(14px, 3vw, 32px);
+      row-gap: 6px;
+      align-items: center;
+      justify-items: center;
+      padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    #title .titleAudio { grid-column: 1 / -1; grid-row: 1; justify-self: end; align-self: start; width: auto; margin-top: 0; }
+    #title .tSoundBtn { min-width: 0; min-height: 44px; padding: 4px 14px; gap: 6px; }
+    #title .tSoundBtn .taLbl { font-size: 13px; }
+    #title .titleHero { grid-column: 1; grid-row: 2; align-self: center; justify-self: center; gap: 6px; }
+    #title .logoImg { width: auto; max-width: 100%; max-height: min(46vh, 200px); }
+    #title .yomi { font-size: 13px; }
+    #title .unofficial { font-size: 12px; }
+    #title .titleMenu { grid-column: 2; grid-row: 2; align-self: center; justify-self: center; gap: 9px; width: 100%; max-width: 270px; }
+    #title .tMenuBtn { min-height: 46px; padding: 6px 14px; font-size: 17px; }
+    #title #tPlay { min-height: 50px; font-size: 19px; }
+    #title .titleFoot { grid-column: 1 / -1; grid-row: 3; position: static; bottom: auto; left: auto; right: auto; padding-top: 2px; font-size: 12px; }
+  }
+  @media (orientation: landscape) and (max-height: 340px) and (min-width: 480px) {
+    #title .inner { row-gap: 4px; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+    #title .logoImg { max-height: min(40vh, 130px); }
+    #title .titleMenu { gap: 7px; }
+    #title .tMenuBtn { min-height: 44px; padding: 4px 12px; font-size: 16px; }
+    #title #tPlay { min-height: 46px; font-size: 17px; }
+    #title #tPlay::before { top: 6px; left: 10px; }
+    #title #tPlay::after { bottom: 6px; right: 12px; }
+    #title #tNews, #title #tCredit, #title #tAbout { padding: 3px 4px; }
+  }
+  .logo { font-size: clamp(36px, 12vw, 64px); font-weight: 900; letter-spacing: .04em; line-height: 1.15;
+    background: linear-gradient(90deg, #FD3980, #C2A9E5, #22CAFB, #00D8B8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .splats { display: flex; gap: 10px; justify-content: center; }
+  .splats i { width: 18px; height: 18px; border-radius: 50%; display: block; }
+  .unofficial { font-size: 12px; opacity: .65; }
+  .bigBtn { border: none; border-radius: 14px; padding: 14px 20px; font-size: 18px; font-weight: 800; cursor: pointer; min-width: 220px; }
+  .bigBtn.main { background: radial-gradient(circle at 35% 30%, #ffe27a, #ffb21e 60%, #e48a00); color: #4a2a00; box-shadow: 0 4px 0 #a35f00; }
+  .bigBtn.sub { background: #3a4359; color: #eef1f8; }
+
+/* 2026-12-21 アンケート「ご意見・ご感想」(タイトルメニューの最後。ほかのメニューより一回り小さく、別のタブで開く印 ↗ を付ける) */
+#title .tMenuBtn.tSurvey { min-height: 44px; padding-top: 6px; padding-bottom: 6px; font-size: 16px; }
+#title .tSurvey .tExt { font-size: .8em; opacity: .75; margin-left: 2px; }
+@media (orientation: landscape) and (max-height: 539px) and (min-width: 480px) { #title .tMenuBtn.tSurvey { min-height: 44px; font-size: 15px; } }
+/* 縦に短い縦画面(320x568 など)は、ボタンが 1 つ増えた分(約 50px)だけロゴと間隔を詰めて、フッターまで 1 画面に収める */
+@media (orientation: portrait) and (max-height: 600px) {
+  #title .logoImg { width: min(100%, 250px); }
+  #title .titleMenu { gap: 7px; }
+  #title .inner { gap: 8px; }
+}
+/* 低い PC の画面(高さ 540〜630px。縦並びのまま)も、ロゴを小さくして 1 画面に収める */
+@media (min-width: 481px) and (min-height: 540px) and (max-height: 630px) {
+  #title .logoImg { width: min(100%, 300px); }
+}
+@media (min-width: 481px) and (min-height: 540px) and (max-height: 590px) {
+  #title .logoImg { width: min(100%, 250px); }
+}
+/* スマホ横の極小画面(高さ 340px 以下。右の列に 5 つ並ぶ)は、間隔を詰めてスクロールなしに戻す */
+@media (orientation: landscape) and (max-height: 340px) and (min-width: 480px) {
+  #title .titleMenu { gap: 4px; }
+  #title #tPlay { min-height: 44px; }
+}
