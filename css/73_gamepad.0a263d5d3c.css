@@ -1,0 +1,6 @@
+/* tric crac css/73_gamepad.css — コントローラー操作(js/ui/gamepad.js)の表示:左の列の割り当て・接続切れの知らせ・メニューの選択枠・オプションの欄(2026-12-25) */
+#gpInfo { margin-top: 8px; font-size: 12px; line-height: 1.5; color: #bacbde; text-align: center; white-space: pre-line; }
+#gpLost { margin: 0 0 12px; color: #ffd37a; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; } #gpInfo[hidden], #gpLost[hidden], #gpTip[hidden] { display: none; }
+html.gpNav :is(button, input, select, a, [tabindex]):focus { outline: 3px solid #ffe27a !important; outline-offset: 2px !important; box-shadow: 0 0 0 7px rgba(255, 226, 122, .28) !important; }
+#settings #gpConfig { margin-bottom: 10px; } #settings #gpConfig .kcStatus { margin-bottom: 10px; } #settings .gpFoot { margin-top: 10px; } #settings .gpFixed { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--set-muted); }
+#gpTip { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483645; max-width: 88vw; padding: 10px 16px; border: 2px solid #ffe27a; border-radius: 10px; background: rgba(18, 26, 48, .96); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.5; pointer-events: none; }
